@@ -1,6 +1,45 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import tailwindcss from '@tailwindcss/vite'
+
 export default defineNuxtConfig({
-  modules: ['@nuxt/eslint', '@nuxt/image', '@nuxt/ui', '@nuxtjs/i18n', '@pinia/nuxt', '@vueuse/nuxt/module', 'nuxt-swiper', 'nuxt-zod'],
-  compatibilityDate: '2025-07-15',
-  devtools: { enabled: true }
+    modules: [
+        '@nuxt/eslint',
+        '@nuxt/image',
+        '@nuxt/ui',
+        '@nuxtjs/i18n',
+        '@pinia/nuxt',
+        '@vueuse/nuxt/module',
+        'nuxt-swiper',
+        'nuxt-zod',
+        '@nuxt/fonts'
+    ],
+    compatibilityDate: '2025-07-15',
+    devtools: { enabled: true },
+
+    i18n: {
+        defaultLocale: 'tk',
+        locales: [
+            { code: 'tk', name: 'Türkmen', file: 'tk.json' },
+            { code: 'en', name: 'English', file: 'en.json' },
+            { code: 'ru', name: 'Русский', file: 'ru.json' },
+            { code: 'tr', name: 'Türkçe', file: 'tr.json' }
+        ]
+    },
+
+    css: ['~/assets/css/main.css'],
+
+    vite: {
+        plugins: [tailwindcss()]
+    },
+    fonts: {
+        families: [
+            {
+                name: 'Literata',
+                src: [
+                    '/fonts/Literata-VariableFont_opsz,wght.ttf',
+                    '/fonts/Literata-Italic-VariableFont_opsz,wght.ttf'
+                ]
+            }
+        ]
+    }
 })
