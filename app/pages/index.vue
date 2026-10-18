@@ -1,7 +1,7 @@
 <script lang="ts" setup></script>
 
 <template>
-    <div class=""></div>
+    <div class="text-2xl">Hello</div>
 </template>
 
 <style scoped></style>
