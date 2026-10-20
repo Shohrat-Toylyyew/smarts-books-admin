@@ -1,15 +1,15 @@
 <script lang="ts" setup>
 definePageMeta({
     layout: 'admin',
-    page: 'Dashboard'
+    page: 'Genres'
 })
 useHead({
-    title: 'Dashboard - SMARTS Books Admin'
+    title: 'Genres - SMARTS Books Admin'
 })
 </script>
 
 <template>
-    <div class="">Admin Dashboard</div>
+    <div class="">{{ $route.path }}</div>
 </template>
 
 <style scoped></style>

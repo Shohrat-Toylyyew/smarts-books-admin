@@ -16,6 +16,12 @@ export default defineNuxtConfig({
     compatibilityDate: '2025-07-15',
     devtools: { enabled: false },
 
+    routeRules: {
+        '/admin': { redirect: { to: '/admin/dashboard', statusCode: 302 } },
+        '/admin/book-files': { redirect: { to: '/admin/book-files/pending', statusCode: 302 } },
+        '/admin/**': { ssr: false }
+    },
+
     i18n: {
         defaultLocale: 'tk',
         locales: [
