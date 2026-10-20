@@ -14,7 +14,7 @@ export default defineNuxtConfig({
         '@nuxt/fonts'
     ],
     compatibilityDate: '2025-07-15',
-    devtools: { enabled: true },
+    devtools: { enabled: false },
 
     i18n: {
         defaultLocale: 'tk',
