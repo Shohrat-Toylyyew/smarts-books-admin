@@ -9,7 +9,9 @@ useHead({
 </script>
 
 <template>
-    <div class="">{{ $route.path }}</div>
+    <div class="">
+        {{ $route.path }}
+    </div>
 </template>
 
 <style scoped></style>

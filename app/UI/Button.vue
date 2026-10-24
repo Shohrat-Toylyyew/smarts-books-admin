@@ -2,11 +2,15 @@
 const {
     title = '',
     variant = 'default',
-    width
+    width,
+    type = 'button',
+    loading = false
 } = defineProps<{
     title?: string
-    variant: 'default' | 'primary-blue' | 'secondary-blue'
+    variant: 'default' | 'primary-blue'
     width?: number
+    type?: 'button' | 'submit'
+    loading?: boolean
 }>()
 
 const styles = computed(() => {
@@ -25,13 +29,14 @@ const classes = computed(() => [
         'bg-blue-500 hover:bg-blue-400 border-blue-500 hover:border-blue-400 outline-blue-800 text-white':
             variant == 'primary-blue'
     },
-    { '': variant === 'secondary-blue' }
+    { 'opacity-50 cursor-not-allowed': loading }
 ])
 </script>
 
 <template>
-    <button :style="styles" :class="classes">
-        {{ title }}
+    <button :type="type" :style="styles" :disabled="loading" :class="classes">
+        <span v-if="loading">Loading...</span>
+        <span v-else>{{ title }}</span>
     </button>
 </template>
 

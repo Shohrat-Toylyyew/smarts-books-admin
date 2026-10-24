@@ -1,8 +1,10 @@
 @import 'tailwindcss';
+@import '@nuxt/ui';
 
 body {
     font-family: 'Literata', serif;
     font-size: 14px;
+    line-height: 1.2;
 
     @apply bg-linear-to-br from-blue-200 via-blue-100 to-indigo-200 text-blue-950;
 }

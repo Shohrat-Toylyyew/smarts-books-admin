@@ -11,7 +11,8 @@ export default defineNuxtConfig({
         '@vueuse/nuxt/module',
         'nuxt-swiper',
         'nuxt-zod',
-        '@nuxt/fonts'
+        '@nuxt/fonts',
+        '@vee-validate/nuxt'
     ],
     compatibilityDate: '2025-07-15',
     devtools: { enabled: false },
@@ -47,5 +48,11 @@ export default defineNuxtConfig({
                 ]
             }
         ]
+    },
+
+    runtimeConfig: {
+        public: {
+            baseApiUrl: process.env.BASE_API_URL
+        }
     }
 })
