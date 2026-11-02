@@ -45,6 +45,12 @@ export default defineNuxtConfig({
     },
 
     fonts: {
+        providers: {
+            google: false,
+            bunny: false,
+            fontshare: false,
+            fontsource: false
+        },
         families: [
             {
                 name: 'Literata',
