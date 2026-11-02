@@ -11,6 +11,13 @@ useHead({
     title: 'Admins - SMARTS Books Admin'
 })
 
+const adminColumns = ref<Column[]>([
+    { key: 'username', label: 'Username' },
+    { key: 'fullName', label: 'Full Name' },
+    { key: 'role', label: 'Role' },
+    { key: 'status', label: 'Status' }
+])
+
 const admins = ref<AdminItem[]>()
 
 const fetchAdmins = async () => {
@@ -30,5 +37,5 @@ fetchAdmins()
 </script>
 
 <template>
-    <div class="">{{ admins }}</div>
+    <DataTable :data="admins" :columns="adminColumns" />
 </template>

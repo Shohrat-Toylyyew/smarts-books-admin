@@ -13,7 +13,7 @@
                 <Transition name="page" mode="out-in">
                     <div
                         :key="$route.path"
-                        class="flex flex-1 gap-3 bg-white/40 shadow-blue-200/50 shadow-xl backdrop-blur-lg p-3 border-white/60 rounded-2xl w-full"
+                        class="flex flex-1 gap-3 bg-white/40 shadow-blue-200/50 shadow-xl backdrop-blur-lg border-white/60 rounded-2xl w-full"
                     >
                         <slot></slot>
                     </div>
