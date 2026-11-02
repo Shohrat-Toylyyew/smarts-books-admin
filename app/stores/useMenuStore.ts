@@ -1,38 +1,38 @@
 import { defineStore } from 'pinia'
-import type { MenuItem } from '~/types/admin/Menu'
+import type { MenuItem } from '~/types/Menu'
 
-export const useAdminMenuStore = defineStore('admin-menu', () => {
+export const useMenuStore = defineStore('menu', () => {
     const menuItems = ref<MenuItem[]>([
         {
             label: 'Dashboard',
             icon: 'dashboard',
-            to: '/admin/dashboard'
+            to: '/dashboard'
         },
         {
             label: 'Catalog',
             icon: 'catalog',
             children: [
-                { label: 'Books', icon: 'book-open', to: '/admin/books' },
-                { label: 'Authors', icon: 'pen-line', to: '/admin/authors' },
-                { label: 'Series', icon: 'library', to: '/admin/series' },
-                { label: 'Genres', icon: 'tags', to: '/admin/genres' }
+                { label: 'Books', icon: 'book-open', to: '/books' },
+                { label: 'Authors', icon: 'pen-line', to: '/authors' },
+                { label: 'Series', icon: 'library', to: '/series' },
+                { label: 'Genres', icon: 'tags', to: '/genres' }
             ]
         },
         {
             label: 'Files',
             icon: 'file-text',
-            to: '/admin/book-files'
+            to: '/book-files'
         },
 
         {
             label: 'Users',
             icon: 'users',
-            to: '/admin/users'
+            to: '/users'
         },
         {
             label: 'Admins',
             icon: 'shield-check',
-            to: '/admin/admins'
+            to: '/admins'
         }
     ])
 

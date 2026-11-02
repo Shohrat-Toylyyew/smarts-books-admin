@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import { useAdminMenuStore } from '~/stores/admin/useAdminMenuStore'
+import { useMenuStore } from '~/stores/useMenuStore'
 import Icon from '~/UI/icon/Icon.vue'
-import type { MenuItem } from '~/types/admin/Menu'
+import type { MenuItem } from '~/types/Menu'
 
-const adminMenuStore = useAdminMenuStore()
-const { menuItems } = storeToRefs(adminMenuStore)
+const menuStore = useMenuStore()
+const { menuItems } = storeToRefs(menuStore)
 
 const route = useRoute()
 

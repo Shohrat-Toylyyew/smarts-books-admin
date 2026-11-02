@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 definePageMeta({
-    layout: 'admin',
     page: 'Books'
 })
 useHead({

@@ -1,11 +1,10 @@
 <script lang="ts" setup>
-import type { AdminItem, AdminsListData, AdminsResponse } from '~/types/admin/Admins'
+import type { AdminItem, AdminsListData, AdminsResponse } from '~/types/Admins'
 
-const config = useRuntimeConfig()
+const baseUrl = useRuntimeConfig().public.baseApiUrl
 const token = useCookie('token')
 
 definePageMeta({
-    layout: 'admin',
     page: 'Admins'
 })
 useHead({
@@ -16,7 +15,7 @@ const admins = ref<AdminItem[]>()
 
 const fetchAdmins = async () => {
     const response = await $fetch<Promise<AdminsResponse>>(
-        `${config.public.baseApiUrl}/admin/admins/get-all-admins`,
+        `${baseUrl}/admin/admins/get-all-admins`,
         {
             headers: {
                 Authorization: `Bearer ${token.value}`

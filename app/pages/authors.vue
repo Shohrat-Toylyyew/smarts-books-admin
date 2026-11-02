@@ -1,10 +1,9 @@
 <script lang="ts" setup>
 definePageMeta({
-    layout: 'admin',
-    page: 'Users'
+    page: 'Authors'
 })
 useHead({
-    title: 'Users - SMARTS Books Admin'
+    title: 'Authors - SMARTS Books Admin'
 })
 </script>
 

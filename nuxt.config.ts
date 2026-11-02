@@ -17,10 +17,15 @@ export default defineNuxtConfig({
     compatibilityDate: '2025-07-15',
     devtools: { enabled: false },
 
+    ssr: false,
+
+    app: {
+        baseURL: process.env.NUXT_APP_BASE_URL
+    },
+
     routeRules: {
-        '/admin': { redirect: { to: '/admin/dashboard', statusCode: 302 } },
-        '/admin/book-files': { redirect: { to: '/admin/book-files/pending', statusCode: 302 } },
-        '/admin/**': { ssr: false }
+        '': { redirect: { to: '/dashboard', statusCode: 302 } },
+        '/book-files': { redirect: { to: '/book-files/pending', statusCode: 302 } }
     },
 
     i18n: {
@@ -38,6 +43,7 @@ export default defineNuxtConfig({
     vite: {
         plugins: [tailwindcss()]
     },
+
     fonts: {
         families: [
             {

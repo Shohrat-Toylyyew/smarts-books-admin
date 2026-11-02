@@ -5,9 +5,9 @@ import * as z from 'zod'
 import AppLogo from '~/components/AppLogo.vue'
 import Button from '~/UI/Button.vue'
 import InputField from '~/UI/InputField.vue'
-import type { SignInPayload, SignInResponse } from '~/types/admin/SignIn'
+import type { SignInPayload, SignInResponse } from '~/types/SignIn'
 
-const config = useRuntimeConfig()
+const baseUrl = useRuntimeConfig().public.baseApiUrl
 
 definePageMeta({
     layout: false
@@ -32,16 +32,13 @@ const { handleSubmit, isSubmitting } = useForm({
 
 const handleLogin = handleSubmit(async (values) => {
     try {
-        const response = await $fetch<Promise<SignInResponse>>(
-            `${config.public.baseApiUrl}/admin/auth/sign-in`,
-            {
-                method: 'POST',
-                body: {
-                    username: values.username,
-                    password: values.password
-                }
+        const response = await $fetch<Promise<SignInResponse>>(`${baseUrl}/admin/auth/sign-in`, {
+            method: 'POST',
+            body: {
+                username: values.username,
+                password: values.password
             }
-        )
+        })
 
         tokenCookie.value = response.token
 

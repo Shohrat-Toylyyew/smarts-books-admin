@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 definePageMeta({
-    layout: 'admin',
     page: 'Files',
     validate(route) {
         return ['pending', 'accepted', 'blocked'].includes(route.params.status as string)
