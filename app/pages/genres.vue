@@ -25,7 +25,6 @@ const search = ref('')
 const totalCount = ref(0)
 
 const genreColumns = ref<Column[]>([
-    { key: 'id', label: 'Id' },
     { key: 'nameEn', label: 'Name' },
     { key: 'nameRu', label: 'Name Ru' },
     { key: 'nameTr', label: 'Name Tr' },
