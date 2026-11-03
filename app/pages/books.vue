@@ -1,16 +1,21 @@
 <script lang="ts" setup>
-const baseUrl = useRuntimeConfig().public.baseApiUrl
-const token = useCookie('token')
-
-const books = ref<BookItem[]>()
-const loading = ref(false)
-
 definePageMeta({
     page: 'Books'
 })
 useHead({
     title: 'Books - SMARTS Books Admin'
 })
+
+const baseUrl = useRuntimeConfig().public.baseApiUrl
+const token = useCookie('token')
+const toggleStore = useToggleStore()
+
+const books = ref<BookItem[]>()
+const loading = ref(false)
+const page = ref(1)
+const limit = ref(20)
+const search = ref('')
+const totalCount = ref(0)
 
 const bookColumns = ref<Column[]>([
     { key: 'nameEn', label: 'Name' },
@@ -23,7 +28,7 @@ const bookColumns = ref<Column[]>([
     { key: 'updatedAt', label: 'Updated' }
 ])
 
-const fetchAdmins = async () => {
+const fetchBooks = async () => {
     loading.value = true
 
     try {
@@ -32,6 +37,11 @@ const fetchAdmins = async () => {
             {
                 headers: {
                     Authorization: `Bearer ${token.value}`
+                },
+                query: {
+                    page: page.value,
+                    limit: limit.value,
+                    ...(search.value ? { search: search.value } : {})
                 }
             }
         )
@@ -42,7 +52,22 @@ const fetchAdmins = async () => {
     }
 }
 
-fetchAdmins()
+watch([page, limit], () => {
+    fetchBooks()
+})
+
+let searchTimeout: NodeJS.Timeout | null = null
+watch(search, () => {
+    page.value = 1
+
+    if (searchTimeout) clearTimeout(searchTimeout)
+
+    searchTimeout = setTimeout(() => {
+        fetchBooks()
+    }, 400)
+})
+
+fetchBooks()
 </script>
 
 <template>
@@ -52,4 +77,10 @@ fetchAdmins()
         :loading="loading"
         emptyMessage="No books found"
     />
+
+    <Modal
+        :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+        title="Admins"
+        @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
+    ></Modal>
 </template>

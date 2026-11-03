@@ -1,5 +1,12 @@
 <script lang="ts" setup>
-import type { AdminItem, AdminsListData, AdminsResponse } from '~/types/Admins'
+import type { AdminItem, AdminsResponse } from '~/types/Admin'
+
+definePageMeta({
+    page: 'Admins'
+})
+useHead({
+    title: 'Admins - SMARTS Books Admin'
+})
 
 const baseUrl = useRuntimeConfig().public.baseApiUrl
 const token = useCookie('token')
@@ -11,13 +18,6 @@ const page = ref(1)
 const limit = ref(20)
 const search = ref('')
 const totalCount = ref(0)
-
-definePageMeta({
-    page: 'Admins'
-})
-useHead({
-    title: 'Admins - SMARTS Books Admin'
-})
 
 const adminColumns = ref<Column[]>([
     { key: 'username', label: 'Username' },
