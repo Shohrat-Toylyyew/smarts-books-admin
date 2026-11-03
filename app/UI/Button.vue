@@ -7,7 +7,7 @@ const {
     loading = false
 } = defineProps<{
     title?: string
-    variant: 'default' | 'primary-blue'
+    variant?: 'default' | 'primary-blue'
     width?: number
     type?: 'button' | 'submit'
     loading?: boolean
@@ -20,7 +20,7 @@ const styles = computed(() => {
 })
 
 const classes = computed(() => [
-    'border rounded-md w-full px-2 py-1 font-medium',
+    'border rounded-md w-full px-4 py-2 font-medium cursor-pointer',
     {
         'bg-white hover:bg-gray-100 border-gray-300 hover:border-gray-400 outline-blue-500':
             variant === 'default'
