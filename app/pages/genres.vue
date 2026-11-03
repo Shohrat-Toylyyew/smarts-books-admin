@@ -1,14 +1,173 @@
 <script lang="ts" setup>
+import { useForm } from 'vee-validate'
+import { toTypedSchema } from '@vee-validate/zod'
+import * as z from 'zod'
+import InputField from '~/UI/InputField.vue'
+import type { GenreItem, GenresResponse } from '~/types/Genre'
+
 definePageMeta({
     page: 'Genres'
 })
 useHead({
     title: 'Genres - SMARTS Books Admin'
 })
+
+const baseUrl = useRuntimeConfig().public.baseApiUrl
+const token = useCookie('token')
+const toggleStore = useToggleStore()
+const toast = useToast()
+
+const genres = ref<GenreItem[]>()
+const loading = ref(false)
+const page = ref(1)
+const limit = ref(20)
+const search = ref('')
+const totalCount = ref(0)
+
+const genreColumns = ref<Column[]>([
+    { key: 'id', label: 'Id' },
+    { key: 'nameEn', label: 'Name' },
+    { key: 'nameRu', label: 'Name Ru' },
+    { key: 'nameTr', label: 'Name Tr' },
+    { key: 'nameTk', label: 'Name Tk' }
+])
+
+const fetchGenres = async () => {
+    loading.value = true
+
+    try {
+        const response = await $fetch<GenresResponse>(`${baseUrl}/admin/genres/get-all-genres`, {
+            headers: {
+                Authorization: `Bearer ${token.value}`
+            },
+            query: {
+                page: page.value,
+                limit: limit.value,
+                ...(search.value ? { search: search.value } : {})
+            }
+        })
+
+        genres.value = response.data.genres
+        totalCount.value = response.data.totalCount
+    } finally {
+        loading.value = false
+    }
+}
+
+watch([page, limit], () => {
+    fetchGenres()
+})
+
+let searchTimeout: NodeJS.Timeout | null = null
+watch(search, () => {
+    page.value = 1
+
+    if (searchTimeout) clearTimeout(searchTimeout)
+
+    searchTimeout = setTimeout(() => {
+        fetchGenres()
+    }, 400)
+})
+
+fetchGenres()
+
+const genreSchema = toTypedSchema(
+    z.object({
+        nameEn: z.string().min(1, 'Name En is required'),
+        nameRu: z.string().min(1, 'Name Ru is required'),
+        nameTr: z.string().min(1, 'Name Tr is required'),
+        nameTk: z.string().min(1, 'Name Tk is required')
+    })
+)
+
+const { handleSubmit, isSubmitting } = useForm({
+    validationSchema: genreSchema
+})
+
+const handleSave = handleSubmit(async (values) => {
+    try {
+        const response = await $fetch<GenreItem>(`${baseUrl}/admin/genres/create-genre`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${token.value}`
+            },
+            body: {
+                nameEn: values.nameEn,
+                nameRu: values.nameRu,
+                nameTr: values.nameTr,
+                nameTk: values.nameTk
+            }
+        })
+
+        toast.add({
+            title: 'Success',
+            description: 'Successfully created genre',
+            color: 'success'
+        })
+
+        toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)
+        fetchGenres()
+    } catch (error: any) {
+        let errorMessage = 'An unexpected error occurred'
+
+        if (error.data?.message) {
+            errorMessage = error.data.message
+        }
+
+        toast.add({
+            title: 'Error',
+            description: errorMessage,
+            color: 'error'
+        })
+    }
+})
 </script>
 
 <template>
-    <div class="">{{ $route.path }}</div>
+    <DataTable
+        :data="genres"
+        :columns="genreColumns"
+        :loading="loading"
+        emptyMessage="No genres found"
+    />
+
+    <Modal
+        :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+        title="Create Genre"
+        :loading="isSubmitting"
+        @save="handleSave"
+        @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
+    >
+        <form @submit.prevent="handleSave" class="space-y-3">
+            <InputField
+                id="nameEn"
+                name="nameEn"
+                placeholder="Enter name in English"
+                label="Name (En)"
+            />
+
+            <InputField
+                id="nameRu"
+                name="nameRu"
+                placeholder="Enter name in Russian"
+                label="Name (Ru)"
+            />
+
+            <InputField
+                id="nameTr"
+                name="nameTr"
+                placeholder="Enter name in Turkish"
+                label="Name (Tr)"
+            />
+
+            <InputField
+                id="nameTk"
+                name="nameTk"
+                placeholder="Enter name in Turkmen"
+                label="Name (Tk)"
+            />
+        </form>
+    </Modal>
 </template>
 
 <style scoped></style>

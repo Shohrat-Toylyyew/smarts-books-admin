@@ -1,14 +1,85 @@
 <script lang="ts" setup>
+import type { SerieItem, SeriesResponse } from '~/types/Serie'
+
 definePageMeta({
     page: 'Series'
 })
 useHead({
     title: 'Series - SMARTS Books Admin'
 })
+
+const baseUrl = useRuntimeConfig().public.baseApiUrl
+const token = useCookie('token')
+const toggleStore = useToggleStore()
+
+const series = ref<SerieItem[]>()
+const loading = ref(false)
+const page = ref(1)
+const limit = ref(20)
+const search = ref('')
+const totalCount = ref(0)
+
+const seriesColumns = ref<Column[]>([
+    { key: 'nameEn', label: 'Name' },
+    { key: 'aboutSerieEn', label: 'About' },
+    { key: 'startYear', label: 'Start Year' },
+    { key: 'endYear', label: 'End Year' },
+    { key: 'authorId', label: 'Author' }
+])
+
+const fetchSeries = async () => {
+    loading.value = true
+
+    try {
+        const response = await $fetch<SeriesResponse>(`${baseUrl}/admin/series/get-all-series`, {
+            headers: {
+                Authorization: `Bearer ${token.value}`
+            },
+            query: {
+                page: page.value,
+                limit: limit.value,
+                ...(search.value ? { search: search.value } : {})
+            }
+        })
+
+        series.value = response.data.series
+        totalCount.value = response.data.totalCount
+    } finally {
+        loading.value = false
+    }
+}
+
+watch([page, limit], () => {
+    fetchSeries()
+})
+
+let searchTimeout: NodeJS.Timeout | null = null
+watch(search, () => {
+    page.value = 1
+
+    if (searchTimeout) clearTimeout(searchTimeout)
+
+    searchTimeout = setTimeout(() => {
+        fetchSeries()
+    }, 400)
+})
+
+fetchSeries()
 </script>
 
 <template>
-    <div class="">{{ $route.path }}</div>
+    <DataTable
+        :data="series"
+        :columns="seriesColumns"
+        :loading="loading"
+        emptyMessage="No series found"
+    />
+
+    <Modal
+        :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+        title="Series"
+        @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
+    ></Modal>
 </template>
 
 <style scoped></style>
