@@ -16,6 +16,8 @@
                 >
                     <slot></slot>
                 </div>
+
+                <FooterMain />
             </div>
         </div>
     </div>

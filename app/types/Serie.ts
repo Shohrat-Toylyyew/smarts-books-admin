@@ -16,7 +16,7 @@ export interface SerieItem {
 }
 
 export interface SeriesListData {
-    series: SeriesItem[]
+    series: SerieItem[]
     totalCount: number
 }
 

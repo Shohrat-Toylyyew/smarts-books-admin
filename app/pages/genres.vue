@@ -19,10 +19,13 @@ const toast = useToast()
 
 const genres = ref<GenreItem[]>()
 const loading = ref(false)
-const page = ref(1)
-const limit = ref(20)
 const search = ref('')
-const totalCount = ref(0)
+const paginationStore = usePaginationStore()
+const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
+
+onMounted(() => {
+    paginationStore.setPageKey('genres')
+})
 
 const genreColumns = ref<Column[]>([
     { key: 'nameEn', label: 'Name' },
@@ -40,26 +43,26 @@ const fetchGenres = async () => {
                 Authorization: `Bearer ${token.value}`
             },
             query: {
-                page: page.value,
+                page: currentPage.value,
                 limit: limit.value,
                 ...(search.value ? { search: search.value } : {})
             }
         })
 
         genres.value = response.data.genres
-        totalCount.value = response.data.totalCount
+        totalItems.value = response.data.totalCount
     } finally {
         loading.value = false
     }
 }
 
-watch([page, limit], () => {
+watch([currentPage, limit], () => {
     fetchGenres()
 })
 
 let searchTimeout: NodeJS.Timeout | null = null
 watch(search, () => {
-    page.value = 1
+    currentPage.value = 1
 
     if (searchTimeout) clearTimeout(searchTimeout)
 

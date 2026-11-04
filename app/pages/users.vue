@@ -5,10 +5,80 @@ definePageMeta({
 useHead({
     title: 'Users - SMARTS Books Admin'
 })
+
+const baseUrl = useRuntimeConfig().public.baseApiUrl
+const token = useCookie('token')
+const toggleStore = useToggleStore()
+const paginationStore = usePaginationStore()
+const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
+
+onMounted(() => {
+    paginationStore.setPageKey('users')
+})
+
+const users = ref<UserItem[]>()
+const loading = ref(false)
+const search = ref('')
+
+const userColumns = ref<Column[]>([
+    { key: 'username', label: 'Username' },
+    { key: 'fullName', label: 'Full Name' },
+    { key: 'email', label: 'Email' },
+    { key: 'avatar', label: 'Avatar' },
+    { key: 'status', label: 'Status' },
+    { key: 'createdAt', label: 'Signed At' },
+    { key: 'updatedAt', label: 'Updated At' }
+])
+
+const fetchUsers = async () => {
+    loading.value = true
+    try {
+        const response = await $fetch<UsersResponse>(`${baseUrl}/admin/users/get-all-users`, {
+            headers: {
+                Authorization: `Bearer ${token.value}`
+            },
+            query: {
+                page: currentPage.value,
+                limit: limit.value,
+                ...(search.value ? { search: search.value } : {})
+            }
+        })
+        users.value = response.data.users
+        totalItems.value = response.data.totalCount
+    } finally {
+        loading.value = false
+    }
+}
+
+watch([currentPage, limit], () => {
+    fetchUsers()
+})
+
+let searchTimeout: NodeJS.Timeout | null = null
+watch(search, () => {
+    currentPage.value = 1
+
+    if (searchTimeout) clearTimeout(searchTimeout)
+
+    searchTimeout = setTimeout(() => {
+        fetchUsers()
+    }, 400)
+})
+
+fetchUsers()
 </script>
 
 <template>
-    <div class="">{{ $route.path }}</div>
-</template>
+    <DataTable
+        :data="users"
+        :columns="userColumns"
+        :loading="loading"
+        emptyMessage="No users found"
+    />
 
-<style scoped></style>
+    <Modal
+        :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+        title="Users"
+        @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
+    ></Modal>
+</template>

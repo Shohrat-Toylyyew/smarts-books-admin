@@ -5,14 +5,13 @@ import Icon from '~/UI/icon/Icon.vue'
 const props = defineProps<{
     data?: T[]
     columns: Column[]
-    page?: number
-    limit?: number
-    totalCount?: number
     loading?: boolean
     emptyMessage?: string
 }>()
 
 const items = computed(() => props.data ?? [])
+const paginationStore = usePaginationStore()
+const { currentPage, limit } = storeToRefs(paginationStore)
 
 const emit = defineEmits<{
     edit: [row: T]
@@ -20,31 +19,17 @@ const emit = defineEmits<{
     'update:page': [page: number]
 }>()
 
-const page = props.page ?? 1
-const limit = props.limit ?? 20
-const totalCount = props.totalCount ?? 0
-
-const pageCount = Math.ceil(totalCount / limit)
-
-const rowIndex = (index: number) => (page - 1) * limit + index + 1
+const rowIndex = (index: number) => (currentPage.value - 1) * limit.value + index + 1
 
 const handleEdit = (row: T) => emit('edit', row)
 const handleDelete = (row: T) => emit('delete', row)
-
-const prevPage = () => {
-    if (page > 1) emit('update:page', page - 1)
-}
-
-const nextPage = () => {
-    if (page < pageCount) emit('update:page', page + 1)
-}
 </script>
 
 <template>
     <div class="relative shadow-sm border border-gray-200/60 rounded-xl w-full overflow-x-auto">
         <table class="divide-y divide-gray-200 min-w-full text-sm text-left">
             <thead
-                class="bg-gray-50 font-medium text-[10px] text-gray-700 uppercase tracking-wider"
+                class="top-0 sticky bg-gray-50 font-medium text-[10px] text-gray-700 uppercase tracking-wider"
             >
                 <tr>
                     <th class="px-4 py-3 w-10">#</th>

@@ -11,13 +11,17 @@ useHead({
 const baseUrl = useRuntimeConfig().public.baseApiUrl
 const token = useCookie('token')
 const toggleStore = useToggleStore()
+const paginationStore = usePaginationStore()
+
+const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
+
+onMounted(() => {
+    paginationStore.setPageKey('series')
+})
 
 const series = ref<SerieItem[]>()
 const loading = ref(false)
-const page = ref(1)
-const limit = ref(20)
 const search = ref('')
-const totalCount = ref(0)
 
 const seriesColumns = ref<Column[]>([
     { key: 'nameEn', label: 'Name' },
@@ -36,26 +40,26 @@ const fetchSeries = async () => {
                 Authorization: `Bearer ${token.value}`
             },
             query: {
-                page: page.value,
+                page: currentPage.value,
                 limit: limit.value,
                 ...(search.value ? { search: search.value } : {})
             }
         })
 
         series.value = response.data.series
-        totalCount.value = response.data.totalCount
+        totalItems.value = response.data.totalCount
     } finally {
         loading.value = false
     }
 }
 
-watch([page, limit], () => {
+watch([currentPage, limit], () => {
     fetchSeries()
 })
 
 let searchTimeout: NodeJS.Timeout | null = null
 watch(search, () => {
-    page.value = 1
+    currentPage.value = 1
 
     if (searchTimeout) clearTimeout(searchTimeout)
 

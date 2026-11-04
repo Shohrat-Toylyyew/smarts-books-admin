@@ -8,10 +8,84 @@ definePageMeta({
 useHead({
     title: 'Files - SMARTS Books Admin'
 })
+
+const baseUrl = useRuntimeConfig().public.baseApiUrl
+const token = useCookie('token')
+const toggleStore = useToggleStore()
+const paginationStore = usePaginationStore()
+const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
+const route = useRoute()
+
+onMounted(() => {
+    paginationStore.setPageKey(`files_${route.params.status}`)
+})
+
+const files = ref<FileItem[]>()
+const loading = ref(false)
+const search = ref('')
+
+const fileColumns = ref<Column[]>([
+    { key: 'fileUrl', label: 'URL' },
+    { key: 'fileSizeByte', label: 'Size' },
+    { key: 'format', label: 'Format' },
+    { key: 'language', label: 'Language' },
+    { key: 'downloadCount', label: 'Download Count' },
+    { key: 'bookId', label: 'Book' },
+    { key: 'uploaderId', label: 'Uploader' },
+    { key: 'createdAt', label: 'Created At' },
+    { key: 'updatedAt', label: 'Updated At' }
+])
+
+const fetchFiles = async () => {
+    loading.value = true
+    try {
+        const response = await $fetch<FilesResponse>(`${baseUrl}/admin/book-files/get-all-files`, {
+            headers: {
+                Authorization: `Bearer ${token.value}`
+            },
+            query: {
+                page: currentPage.value,
+                limit: limit.value,
+                ...(search.value ? { search: search.value } : {}),
+                status: String(route.params.status).toUpperCase()
+            }
+        })
+        files.value = response.data.bookFiles
+        totalItems.value = response.data.totalCount
+    } finally {
+        loading.value = false
+    }
+}
+
+watch([currentPage, limit], () => {
+    fetchFiles()
+})
+
+let searchTimeout: NodeJS.Timeout | null = null
+watch(search, () => {
+    currentPage.value = 1
+
+    if (searchTimeout) clearTimeout(searchTimeout)
+
+    searchTimeout = setTimeout(() => {
+        fetchFiles()
+    }, 400)
+})
+
+fetchFiles()
 </script>
 
 <template>
-    <div class="">{{ $route.path }}</div>
-</template>
+    <DataTable
+        :data="files"
+        :columns="fileColumns"
+        :loading="loading"
+        emptyMessage="No files found"
+    />
 
-<style scoped></style>
+    <Modal
+        :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+        title="Files"
+        @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
+    ></Modal>
+</template>
