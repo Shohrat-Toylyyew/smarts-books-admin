@@ -23,6 +23,9 @@ const search = ref('')
 const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
 
+const editingGenreId = ref<number | null>(null)
+const isEditing = computed(() => editingGenreId.value !== null)
+
 onMounted(() => {
     paginationStore.setPageKey('genres')
 })
@@ -82,32 +85,77 @@ const genreSchema = toTypedSchema(
     })
 )
 
-const { handleSubmit, isSubmitting } = useForm({
-    validationSchema: genreSchema
+const { handleSubmit, isSubmitting, setValues, resetForm } = useForm({
+    validationSchema: genreSchema,
+    initialValues: {
+        nameEn: '',
+        nameRu: '',
+        nameTr: '',
+        nameTk: ''
+    }
 })
+
+const handleEditClick = (genre: GenreItem) => {
+    editingGenreId.value = genre.id
+    setValues({
+        nameEn: genre.nameEn,
+        nameRu: genre.nameRu,
+        nameTr: genre.nameTr,
+        nameTk: genre.nameTk
+    })
+    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
+}
+
+const handleModalClose = () => {
+    editingGenreId.value = null
+    resetForm()
+    toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)
+}
 
 const handleSave = handleSubmit(async (values) => {
     try {
-        const response = await $fetch<GenreItem>(`${baseUrl}/admin/genres/create-genre`, {
-            method: 'POST',
-            headers: {
-                Authorization: `Bearer ${token.value}`
-            },
-            body: {
-                nameEn: values.nameEn,
-                nameRu: values.nameRu,
-                nameTr: values.nameTr,
-                nameTk: values.nameTk
-            }
-        })
+        if (isEditing.value) {
+            // PATCH request for update
+            await $fetch(`${baseUrl}/admin/genres/update-genre/${editingGenreId.value}`, {
+                method: 'PATCH',
+                headers: {
+                    Authorization: `Bearer ${token.value}`
+                },
+                body: {
+                    nameEn: values.nameEn,
+                    nameRu: values.nameRu,
+                    nameTr: values.nameTr,
+                    nameTk: values.nameTk
+                }
+            })
 
-        toast.add({
-            title: 'Success',
-            description: 'Successfully created genre',
-            color: 'success'
-        })
+            toast.add({
+                title: 'Success',
+                description: 'Successfully updated genre',
+                color: 'success'
+            })
+        } else {
+            await $fetch<GenreItem>(`${baseUrl}/admin/genres/create-genre`, {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${token.value}`
+                },
+                body: {
+                    nameEn: values.nameEn,
+                    nameRu: values.nameRu,
+                    nameTr: values.nameTr,
+                    nameTk: values.nameTk
+                }
+            })
 
-        toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)
+            toast.add({
+                title: 'Success',
+                description: 'Successfully created genre',
+                color: 'success'
+            })
+        }
+
+        handleModalClose()
         fetchGenres()
     } catch (error: any) {
         let errorMessage = 'An unexpected error occurred'
@@ -131,14 +179,15 @@ const handleSave = handleSubmit(async (values) => {
         :columns="genreColumns"
         :loading="loading"
         emptyMessage="No genres found"
+        @edit="handleEditClick"
     />
 
     <Modal
         :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
-        title="Create Genre"
+        :title="isEditing ? 'Edit Genre' : 'Create Genre'"
         :loading="isSubmitting"
         @save="handleSave"
-        @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
+        @close="handleModalClose"
     >
         <form @submit.prevent="handleSave" class="space-y-3">
             <InputField
