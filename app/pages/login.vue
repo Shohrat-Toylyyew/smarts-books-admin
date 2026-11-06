@@ -105,5 +105,3 @@ const handleLogin = handleSubmit(async (values) => {
         </form>
     </div>
 </template>
-
-<style scoped></style>

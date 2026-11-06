@@ -11,16 +11,17 @@ useHead({
 const baseUrl = useRuntimeConfig().public.baseApiUrl
 const token = useCookie('token')
 const toggleStore = useToggleStore()
+const toast = useToast()
 const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
-
-onMounted(() => {
-    paginationStore.setPageKey('admins')
-})
 
 const admins = ref<AdminItem[]>()
 const loading = ref(false)
 const search = ref('')
+
+onMounted(() => {
+    paginationStore.setPageKey('admins')
+})
 
 const adminColumns = ref<Column[]>([
     { key: 'username', label: 'Username' },

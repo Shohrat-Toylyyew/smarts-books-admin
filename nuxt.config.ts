@@ -64,7 +64,8 @@ export default defineNuxtConfig({
 
     runtimeConfig: {
         public: {
-            baseApiUrl: process.env.BASE_API_URL
+            baseApiUrl: process.env.BASE_API_URL,
+            baseFileUrl: process.env.BASE_FILE_URL
         }
     }
 })
