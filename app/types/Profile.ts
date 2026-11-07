@@ -1,3 +1,5 @@
+import type { Role } from './enums/Role'
+
 export interface ProfileItem {
     id: number
     username: string

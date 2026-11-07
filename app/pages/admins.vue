@@ -14,6 +14,7 @@ const toggleStore = useToggleStore()
 const toast = useToast()
 const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
+const route = useRoute()
 
 const admins = ref<AdminItem[]>()
 const loading = ref(false)
@@ -24,10 +25,10 @@ onMounted(() => {
 })
 
 const adminColumns = ref<Column[]>([
+    { key: 'avatar', label: 'Avatar' },
     { key: 'username', label: 'Username' },
     { key: 'fullName', label: 'Full Name' },
     { key: 'role', label: 'Role' },
-    { key: 'avatar', label: 'Avatar' },
     { key: 'status', label: 'Status' }
 ])
 
@@ -41,7 +42,8 @@ const fetchAdmins = async () => {
             query: {
                 page: currentPage.value,
                 limit: limit.value,
-                ...(search.value ? { search: search.value } : {})
+                ...(search.value ? { search: search.value } : {}),
+                ...(route.query.status ? { status: route.query.status } : {})
             }
         })
         admins.value = response.data.admins

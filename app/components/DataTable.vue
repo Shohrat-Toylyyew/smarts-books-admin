@@ -12,6 +12,7 @@ const props = defineProps<{
 const items = computed(() => props.data ?? [])
 const paginationStore = usePaginationStore()
 const { currentPage, limit } = storeToRefs(paginationStore)
+const baseFileUrl = useRuntimeConfig().public.baseFileUrl
 
 const emit = defineEmits<{
     edit: [row: T]
@@ -104,7 +105,23 @@ const handleDelete = (row: T) => emit('delete', row)
                     >
                         <td class="px-4 py-3 text-gray-500">{{ rowIndex(index) }}</td>
                         <td v-for="column in columns" :key="column.key" class="px-4 py-3">
-                            {{ row[column.key] }}
+                            <template v-if="column.key === 'avatar' || column.key === 'image'">
+                                <NuxtImg
+                                    v-if="row[column.key]"
+                                    :src="`${baseFileUrl}/${row[column.key]}`"
+                                    :alt="`Avatar ${index}`"
+                                    class="border border-gray-200 rounded-full w-10 h-10 object-cover"
+                                />
+                                <div
+                                    v-else
+                                    class="flex justify-center items-center bg-gray-100 rounded-full w-10 h-10 text-gray-400 text-xs"
+                                >
+                                    -
+                                </div>
+                            </template>
+                            <template v-else>
+                                {{ row[column.key] }}
+                            </template>
                         </td>
                         <td class="flex justify-center items-center gap-2 px-4 py-3">
                             <button

@@ -1,3 +1,16 @@
+import type { FileStatus } from './enums/FileStatus'
+import type { BookFormat } from './enums/Format'
+import type { Language } from './enums/Language'
+
+export interface FilesQuery {
+    page?: number
+    limit?: number
+    search?: string
+    bookId?: string
+    status?: FileStatus
+    format?: BookFormat
+}
+
 export interface FileItem {
     id: string
     fileUrl: string

@@ -1,3 +1,9 @@
+export interface BooksQuery {
+    page?: number
+    limit?: number
+    search?: string
+}
+
 export interface BookItem {
     id: string
     nameEn: string

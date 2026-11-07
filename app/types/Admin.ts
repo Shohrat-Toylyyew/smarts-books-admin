@@ -1,4 +1,11 @@
-import type { Role } from './Role'
+import type { Role } from './enums/Role'
+
+export interface AdminsQuery {
+    page?: number
+    limit?: number
+    search?: string
+    status?: boolean
+}
 
 export interface AdminItem {
     id: string

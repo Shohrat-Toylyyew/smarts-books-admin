@@ -1,3 +1,10 @@
+export interface UsersQuery {
+    page?: number
+    limit?: number
+    search?: string
+    status?: boolean
+}
+
 export interface UserItem {
     id: string
     username: string

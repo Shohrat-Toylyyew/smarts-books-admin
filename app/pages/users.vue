@@ -8,6 +8,7 @@ useHead({
 
 const baseUrl = useRuntimeConfig().public.baseApiUrl
 const token = useCookie('token')
+const route = useRoute()
 const toggleStore = useToggleStore()
 const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
@@ -40,7 +41,8 @@ const fetchUsers = async () => {
             query: {
                 page: currentPage.value,
                 limit: limit.value,
-                ...(search.value ? { search: search.value } : {})
+                ...(search.value ? { search: search.value } : {}),
+                ...(route.query.status ? { status: route.query.status } : {})
             }
         })
         users.value = response.data.users

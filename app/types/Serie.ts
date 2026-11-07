@@ -1,3 +1,9 @@
+export interface SeriesQuery {
+    page?: number
+    limit?: number
+    search?: string
+}
+
 export interface SerieItem {
     id: string
     nameEn: string

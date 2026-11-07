@@ -1,3 +1,9 @@
+export interface AuthorsQuery {
+    page?: number
+    limit?: number
+    search?: string
+}
+
 export interface AuthorItem {
     id: string
     nameEn: string

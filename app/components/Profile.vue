@@ -59,7 +59,6 @@ onUnmounted(() => {
             </span>
         </div>
 
-        <!-- Animated Dropdown Menu -->
         <Transition
             enter-active-class="transition duration-150 ease-out"
             enter-from-class="transform scale-95 opacity-0 -translate-y-1"
@@ -91,7 +90,6 @@ onUnmounted(() => {
         </Transition>
     </div>
 
-    <!-- Logout Confirmation Modal -->
     <Modal
         :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalLogOut)"
         title="Are you sure you want to log out?"
