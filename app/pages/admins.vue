@@ -9,95 +9,38 @@ import Modal from '~/components/modal/Modal.vue'
 import type { AdminItem, AdminsResponse, AdminsQuery, AdminPayload } from '~/types/Admin'
 import { Role } from '~/types/enums/Role'
 
-definePageMeta({
-    page: 'Admins'
-})
-useHead({
-    title: 'Admins - SMARTS Books Admin'
-})
+// --- Page Meta & Head ---
+definePageMeta({ page: 'Admins' })
+useHead({ title: 'Admins - SMARTS Books Admin' })
 
+// --- Composables & Stores ---
 const baseUrl = useRuntimeConfig().public.baseApiUrl
 const token = useCookie('token')
-const toggleStore = useToggleStore()
+const route = useRoute()
 const toast = useToast()
-const { roleOptions, rolesRaw } = useEnums()
+const toggleStore = useToggleStore()
 const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
-const route = useRoute()
-
+const { roleOptions, rolesRaw } = useEnums()
 const { performWithLoading, isLoading, LOADING_KEYS } = usePerformWithLoading()
 
+// --- State ---
 const admins = ref<AdminItem[]>([])
 const search = ref('')
-
 const editingAdminId = ref<string | null>(null)
-const isEditing = computed(() => editingAdminId.value !== null)
-
 const deletingAdmin = ref<AdminItem | null>(null)
 
-onMounted(() => {
-    paginationStore.setPageKey('admins')
-})
+const isEditing = computed(() => editingAdminId.value !== null)
 
 const adminColumns = ref<Column[]>([
     { key: 'avatar', label: 'Avatar' },
     { key: 'username', label: 'Username' },
     { key: 'fullName', label: 'Full Name' },
     { key: 'role', label: 'Role' },
-    {
-        key: 'status',
-        label: 'Status',
-        trueText: 'Accepted',
-        falseText: 'Blocked'
-    }
+    { key: 'status', label: 'Status', trueText: 'Accepted', falseText: 'Blocked' }
 ])
 
-const fetchAdmins = async () => {
-    await performWithLoading(LOADING_KEYS.isLoadData, async () => {
-        let parsedStatus: boolean | undefined = undefined
-        if (route.query.status === 'true') {
-            parsedStatus = true
-        } else if (route.query.status === 'false') {
-            parsedStatus = false
-        }
-
-        const queryParams: AdminsQuery = {
-            page: currentPage.value,
-            limit: limit.value,
-            ...(search.value ? { search: search.value } : {}),
-            ...(parsedStatus !== undefined ? { status: parsedStatus } : {})
-        }
-
-        const response = await $fetch<AdminsResponse>(`${baseUrl}/admin/admins/get-all-admins`, {
-            headers: {
-                Authorization: `Bearer ${token.value}`
-            },
-            query: queryParams
-        })
-        admins.value = response.data.admins
-        totalItems.value = response.data.totalCount
-    })
-}
-
-watch([currentPage, limit], () => {
-    fetchAdmins()
-})
-
-let searchTimeout: NodeJS.Timeout | null = null
-watch(search, () => {
-    currentPage.value = getSafePage()
-
-    if (searchTimeout) clearTimeout(searchTimeout)
-
-    searchTimeout = setTimeout(() => {
-        fetchAdmins()
-    }, 400)
-})
-
-const getSafePage = () => 1
-
-fetchAdmins()
-
+// --- Validation Schema ---
 const adminSchema = computed(() =>
     toTypedSchema(
         z.object({
@@ -127,6 +70,47 @@ const { handleSubmit, isSubmitting, setValues, resetForm } = useForm({
     }
 })
 
+// --- Data Fetching ---
+const fetchAdmins = async () => {
+    await performWithLoading(LOADING_KEYS.isLoadData, async () => {
+        let parsedStatus: boolean | undefined = undefined
+        if (route.query.status === 'true') parsedStatus = true
+        else if (route.query.status === 'false') parsedStatus = false
+
+        const queryParams: AdminsQuery = {
+            page: currentPage.value,
+            limit: limit.value,
+            ...(search.value ? { search: search.value } : {}),
+            ...(parsedStatus !== undefined ? { status: parsedStatus } : {})
+        }
+
+        const response = await $fetch<AdminsResponse>(`${baseUrl}/admin/admins/get-all-admins`, {
+            headers: { Authorization: `Bearer ${token.value}` },
+            query: queryParams
+        })
+
+        admins.value = response.data.admins
+        totalItems.value = response.data.totalCount
+    })
+}
+
+// --- Lifecycle & Watchers ---
+onMounted(() => {
+    paginationStore.setPageKey('admins')
+})
+
+watch([currentPage, limit], fetchAdmins)
+
+let searchTimeout: NodeJS.Timeout | null = null
+watch(search, () => {
+    currentPage.value = 1
+    if (searchTimeout) clearTimeout(searchTimeout)
+    searchTimeout = setTimeout(fetchAdmins, 400)
+})
+
+fetchAdmins()
+
+// --- Modal & Action Handlers ---
 const handleEditClick = (admin: AdminItem) => {
     editingAdminId.value = admin.id
     setValues({
@@ -146,68 +130,6 @@ const handleModalClose = () => {
     toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)
 }
 
-const handleSave = handleSubmit(async (values) => {
-    try {
-        const payload: Partial<AdminPayload> = {
-            username: values.username,
-            fullName: values.fullName,
-            role: values.role as Role,
-            avatar: values.avatar
-        }
-
-        if (values.password) {
-            payload.password = values.password
-        }
-
-        if (isEditing.value) {
-            payload.status = values.status
-
-            await $fetch(`${baseUrl}/admin/admins/update-admin/${editingAdminId.value}`, {
-                method: 'PATCH',
-                headers: {
-                    Authorization: `Bearer ${token.value}`
-                },
-                body: payload
-            })
-
-            toast.add({
-                title: 'Success',
-                description: 'Successfully updated admin',
-                color: 'success'
-            })
-        } else {
-            await $fetch(`${baseUrl}/admin/admins/create-admin`, {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${token.value}`
-                },
-                body: payload
-            })
-
-            toast.add({
-                title: 'Success',
-                description: 'Successfully created admin',
-                color: 'success'
-            })
-        }
-
-        handleModalClose()
-        fetchAdmins()
-    } catch (error: any) {
-        let errorMessage = 'An unexpected error occurred'
-
-        if (error.data?.message) {
-            errorMessage = error.data.message
-        }
-
-        toast.add({
-            title: 'Error',
-            description: errorMessage,
-            color: 'error'
-        })
-    }
-})
-
 const handleDeleteClick = (admin: AdminItem) => {
     deletingAdmin.value = admin
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalConfirm)
@@ -218,6 +140,53 @@ const handleDeleteModalClose = () => {
     toggleStore.handleClose(TOGGLE_KEYS.toggleModalConfirm)
 }
 
+// --- API Mutations ---
+const handleSave = handleSubmit(async (values) => {
+    try {
+        const payload: Partial<AdminPayload> = {
+            username: values.username,
+            fullName: values.fullName,
+            role: values.role as Role,
+            avatar: values.avatar,
+            ...(values.password ? { password: values.password } : {})
+        }
+
+        if (isEditing.value) {
+            payload.status = values.status
+            await $fetch(`${baseUrl}/admin/admins/update-admin/${editingAdminId.value}`, {
+                method: 'PATCH',
+                headers: { Authorization: `Bearer ${token.value}` },
+                body: payload
+            })
+            toast.add({
+                title: 'Success',
+                description: 'Successfully updated admin',
+                color: 'success'
+            })
+        } else {
+            await $fetch(`${baseUrl}/admin/admins/create-admin`, {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${token.value}` },
+                body: payload
+            })
+            toast.add({
+                title: 'Success',
+                description: 'Successfully created admin',
+                color: 'success'
+            })
+        }
+
+        handleModalClose()
+        fetchAdmins()
+    } catch (error: any) {
+        toast.add({
+            title: 'Error',
+            description: error.data?.message || 'An unexpected error occurred',
+            color: 'error'
+        })
+    }
+})
+
 const confirmDelete = async () => {
     if (!deletingAdmin.value) return
 
@@ -225,9 +194,7 @@ const confirmDelete = async () => {
         try {
             await $fetch(`${baseUrl}/admin/admins/delete-admin/${deletingAdmin.value?.id}`, {
                 method: 'DELETE',
-                headers: {
-                    Authorization: `Bearer ${token.value}`
-                }
+                headers: { Authorization: `Bearer ${token.value}` }
             })
 
             admins.value = admins.value?.filter((item) => item.id !== deletingAdmin.value?.id)
@@ -241,14 +208,9 @@ const confirmDelete = async () => {
 
             handleDeleteModalClose()
         } catch (error: any) {
-            let errorMessage = 'An unexpected error occurred'
-            if (error.data?.message) {
-                errorMessage = error.data.message
-            }
-
             toast.add({
                 title: 'Error',
-                description: errorMessage,
+                description: error.data?.message || 'An unexpected error occurred',
                 color: 'error'
             })
         }
@@ -266,6 +228,7 @@ const confirmDelete = async () => {
         @delete="handleDeleteClick"
     />
 
+    <!-- Add/Edit Modal -->
     <Modal
         :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
         :title="isEditing ? 'Edit Admin' : 'Create Admin'"
@@ -327,12 +290,9 @@ const confirmDelete = async () => {
     >
         <p class="text-gray-600 text-sm">
             This action cannot be undone. This will permanently delete admin user
-            <span class="font-semibold text-gray-900">{{
-                deletingAdmin?.fullName || deletingAdmin?.username
-            }}</span
+            <span class="font-semibold text-gray-900">
+                {{ deletingAdmin?.fullName || deletingAdmin?.username }} </span
             >.
         </p>
     </Modal>
 </template>
-
-<style scoped></style>
