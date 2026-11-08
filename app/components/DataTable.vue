@@ -14,7 +14,7 @@ const paginationStore = usePaginationStore()
 const { currentPage, limit } = storeToRefs(paginationStore)
 const baseFileUrl = useRuntimeConfig().public.baseFileUrl
 
-const { formatLabel } = useEnums()
+const { formatEnumValue, isEnumColumn } = useEnums()
 
 const emit = defineEmits<{
     edit: [row: T]
@@ -48,6 +48,7 @@ const handleDelete = (row: T) => emit('delete', row)
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-100 text-gray-900">
+                <!-- Loading State Row -->
                 <template v-if="loading">
                     <tr>
                         <td
@@ -108,6 +109,7 @@ const handleDelete = (row: T) => emit('delete', row)
                         <td class="px-4 py-3 text-gray-500">{{ rowIndex(index) }}</td>
 
                         <td v-for="column in columns" :key="column.key" class="px-4 py-3">
+                            <!-- Handle Avatar / Image columns -->
                             <template v-if="column.key === 'avatar' || column.key === 'image'">
                                 <NuxtImg
                                     v-if="row[column.key]"
@@ -140,11 +142,11 @@ const handleDelete = (row: T) => emit('delete', row)
                                 </span>
                             </template>
 
-                            <!-- Default text handler -->
+                            <!-- Default text handler using centralized enum formatting -->
                             <template v-else>
                                 {{
-                                    typeof row[column.key] === 'string'
-                                        ? formatLabel(row[column.key])
+                                    isEnumColumn(column.key, row[column.key])
+                                        ? formatEnumValue(column.key, row[column.key])
                                         : row[column.key]
                                 }}
                             </template>
