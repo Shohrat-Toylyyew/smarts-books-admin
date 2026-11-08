@@ -3,9 +3,10 @@ import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
 import InputField from '~/UI/InputField.vue'
+import CheckboxField from '~/UI/CheckboxField.vue'
+import Modal from '~/components/modal/Modal.vue'
 import type { AdminItem, AdminsResponse, AdminsQuery, AdminPayload } from '~/types/Admin'
 import { Role } from '~/types/enums/Role'
-import CheckboxField from '~/UI/CheckboxField.vue'
 
 definePageMeta({
     page: 'Admins'
@@ -22,12 +23,15 @@ const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
 const route = useRoute()
 
-const admins = ref<AdminItem[]>()
-const loading = ref(false)
+const { performWithLoading, isLoading, LOADING_KEYS } = usePerformWithLoading()
+
+const admins = ref<AdminItem[]>([])
 const search = ref('')
 
 const editingAdminId = ref<string | null>(null)
 const isEditing = computed(() => editingAdminId.value !== null)
+
+const deletingAdmin = ref<AdminItem | null>(null)
 
 onMounted(() => {
     paginationStore.setPageKey('admins')
@@ -47,8 +51,7 @@ const adminColumns = ref<Column[]>([
 ])
 
 const fetchAdmins = async () => {
-    loading.value = true
-    try {
+    await performWithLoading(LOADING_KEYS.isLoadData, async () => {
         let parsedStatus: boolean | undefined = undefined
         if (route.query.status === 'true') {
             parsedStatus = true
@@ -71,9 +74,7 @@ const fetchAdmins = async () => {
         })
         admins.value = response.data.admins
         totalItems.value = response.data.totalCount
-    } finally {
-        loading.value = false
-    }
+    })
 }
 
 watch([currentPage, limit], () => {
@@ -82,7 +83,7 @@ watch([currentPage, limit], () => {
 
 let searchTimeout: NodeJS.Timeout | null = null
 watch(search, () => {
-    currentPage.value = 1
+    currentPage.value = getSafePage()
 
     if (searchTimeout) clearTimeout(searchTimeout)
 
@@ -90,6 +91,8 @@ watch(search, () => {
         fetchAdmins()
     }, 400)
 })
+
+const getSafePage = () => 1
 
 fetchAdmins()
 
@@ -202,15 +205,63 @@ const handleSave = handleSubmit(async (values) => {
         })
     }
 })
+
+const handleDeleteClick = (admin: AdminItem) => {
+    deletingAdmin.value = admin
+    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalConfirm)
+}
+
+const handleDeleteModalClose = () => {
+    deletingAdmin.value = null
+    toggleStore.handleClose(TOGGLE_KEYS.toggleModalConfirm)
+}
+
+const confirmDelete = async () => {
+    if (!deletingAdmin.value) return
+
+    await performWithLoading(LOADING_KEYS.isConfirm, async () => {
+        try {
+            await $fetch(`${baseUrl}/admin/admins/delete-admin/${deletingAdmin.value?.id}`, {
+                method: 'DELETE',
+                headers: {
+                    Authorization: `Bearer ${token.value}`
+                }
+            })
+
+            admins.value = admins.value?.filter((item) => item.id !== deletingAdmin.value?.id)
+            totalItems.value -= 1
+
+            toast.add({
+                title: 'Success',
+                description: 'Successfully deleted admin user',
+                color: 'success'
+            })
+
+            handleDeleteModalClose()
+        } catch (error: any) {
+            let errorMessage = 'An unexpected error occurred'
+            if (error.data?.message) {
+                errorMessage = error.data.message
+            }
+
+            toast.add({
+                title: 'Error',
+                description: errorMessage,
+                color: 'error'
+            })
+        }
+    })
+}
 </script>
 
 <template>
     <DataTable
         :data="admins"
         :columns="adminColumns"
-        :loading="loading"
+        :loading="isLoading(LOADING_KEYS.isLoadData)"
         emptyMessage="No admins found"
         @edit="handleEditClick"
+        @delete="handleDeleteClick"
     />
 
     <Modal
@@ -259,6 +310,25 @@ const handleSave = handleSubmit(async (values) => {
 
             <CheckboxField v-if="isEditing" id="status" name="status" label="Active Status" />
         </form>
+    </Modal>
+
+    <!-- Delete Confirmation Modal -->
+    <Modal
+        :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
+        title="Are you sure you want to delete?"
+        :loading="isLoading(LOADING_KEYS.isConfirm)"
+        saveText="Delete"
+        cancelText="Cancel"
+        @save="confirmDelete"
+        @close="handleDeleteModalClose"
+    >
+        <p class="text-gray-600 text-sm">
+            This action cannot be undone. This will permanently delete admin user
+            <span class="font-semibold text-gray-900">{{
+                deletingAdmin?.fullName || deletingAdmin?.username
+            }}</span
+            >.
+        </p>
     </Modal>
 </template>
 

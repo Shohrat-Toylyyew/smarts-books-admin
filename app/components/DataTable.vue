@@ -46,7 +46,6 @@ const handleDelete = (row: T) => emit('delete', row)
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-100 text-gray-900">
-                <!-- Loading State Row -->
                 <template v-if="loading">
                     <tr>
                         <td
@@ -149,14 +148,14 @@ const handleDelete = (row: T) => emit('delete', row)
                             <div class="flex justify-center items-center gap-2">
                                 <button
                                     @click="handleEdit(row)"
-                                    class="hover:bg-blue-50 p-2 rounded-md text-blue-600 transition"
+                                    class="hover:bg-blue-50 p-2 rounded-md text-blue-600 transition cursor-pointer"
                                     title="Edit"
                                 >
                                     <Icon name="edit" />
                                 </button>
                                 <button
                                     @click="handleDelete(row)"
-                                    class="hover:bg-red-50 p-2 rounded-md text-red-600 transition"
+                                    class="hover:bg-red-50 p-2 rounded-md text-red-600 transition cursor-pointer"
                                     title="Delete"
                                 >
                                     <Icon name="delete" />
