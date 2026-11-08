@@ -4,6 +4,7 @@ import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
 import InputField from '~/UI/InputField.vue'
 import CheckboxField from '~/UI/CheckboxField.vue'
+import DropdownField from '~/UI/DropdownField.vue'
 import Modal from '~/components/modal/Modal.vue'
 import type { AdminItem, AdminsResponse, AdminsQuery, AdminPayload } from '~/types/Admin'
 import { Role } from '~/types/enums/Role'
@@ -19,6 +20,7 @@ const baseUrl = useRuntimeConfig().public.baseApiUrl
 const token = useCookie('token')
 const toggleStore = useToggleStore()
 const toast = useToast()
+const { roleOptions, rolesRaw } = useEnums()
 const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
 const route = useRoute()
@@ -104,7 +106,7 @@ const adminSchema = computed(() =>
             password: isEditing.value
                 ? z.string().optional()
                 : z.string().min(8, 'Password must be at least 8 characters'),
-            role: z.enum(Object.values(Role) as [string, ...string[]], {
+            role: z.enum(rolesRaw as [string, ...string[]], {
                 message: 'Please select a valid role'
             }),
             avatar: z.string().optional().nullable(),
@@ -119,7 +121,7 @@ const { handleSubmit, isSubmitting, setValues, resetForm } = useForm({
         username: '',
         fullName: '',
         password: '',
-        role: Role.ADMIN,
+        role: '',
         avatar: '',
         status: true
     }
@@ -294,11 +296,12 @@ const confirmDelete = async () => {
                 label="Password"
             />
 
-            <InputField
+            <DropdownField
                 id="role"
                 name="role"
-                placeholder="Enter role (ADMIN, SUPERADMIN, MODERATOR)"
                 label="Role"
+                placeholder="Select a role"
+                :options="roleOptions"
             />
 
             <InputField

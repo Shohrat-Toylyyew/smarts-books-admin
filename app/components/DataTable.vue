@@ -14,6 +14,8 @@ const paginationStore = usePaginationStore()
 const { currentPage, limit } = storeToRefs(paginationStore)
 const baseFileUrl = useRuntimeConfig().public.baseFileUrl
 
+const { formatLabel } = useEnums()
+
 const emit = defineEmits<{
     edit: [row: T]
     delete: [row: T]
@@ -140,7 +142,11 @@ const handleDelete = (row: T) => emit('delete', row)
 
                             <!-- Default text handler -->
                             <template v-else>
-                                {{ row[column.key] }}
+                                {{
+                                    typeof row[column.key] === 'string'
+                                        ? formatLabel(row[column.key])
+                                        : row[column.key]
+                                }}
                             </template>
                         </td>
 
