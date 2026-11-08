@@ -7,6 +7,15 @@ export interface AdminsQuery {
     status?: boolean
 }
 
+export interface AdminPayload {
+    username: string
+    fullName: string
+    password: string
+    role: Role
+    status?: boolean
+    avatar?: string | null
+}
+
 export interface AdminItem {
     id: string
     username: string

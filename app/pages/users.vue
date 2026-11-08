@@ -34,16 +34,25 @@ const userColumns = ref<Column[]>([
 const fetchUsers = async () => {
     loading.value = true
     try {
+        let parsedStatus: boolean | undefined = undefined
+        if (route.query.status === 'true') {
+            parsedStatus = true
+        } else if (route.query.status === 'false') {
+            parsedStatus = false
+        }
+
+        const queryParams: UsersQuery = {
+            page: currentPage.value,
+            limit: limit.value,
+            ...(search.value ? { search: search.value } : {}),
+            ...(parsedStatus !== undefined ? { status: parsedStatus } : {})
+        }
+
         const response = await $fetch<UsersResponse>(`${baseUrl}/admin/users/get-all-users`, {
             headers: {
                 Authorization: `Bearer ${token.value}`
             },
-            query: {
-                page: currentPage.value,
-                limit: limit.value,
-                ...(search.value ? { search: search.value } : {}),
-                ...(route.query.status ? { status: route.query.status } : {})
-            }
+            query: queryParams
         })
         users.value = response.data.users
         totalItems.value = response.data.totalCount

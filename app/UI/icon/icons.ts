@@ -1,11 +1,78 @@
 export const icons = {
-    dashboard: `<?xml version="1.0" encoding="utf-8"?><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
-<svg width="800px" height="800px" viewBox="0 -0.5 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M9.918 10.0005H7.082C6.66587 9.99708 6.26541 10.1591 5.96873 10.4509C5.67204 10.7427 5.50343 11.1404 5.5 11.5565V17.4455C5.5077 18.3117 6.21584 19.0078 7.082 19.0005H9.918C10.3341 19.004 10.7346 18.842 11.0313 18.5502C11.328 18.2584 11.4966 17.8607 11.5 17.4445V11.5565C11.4966 11.1404 11.328 10.7427 11.0313 10.4509C10.7346 10.1591 10.3341 9.99708 9.918 10.0005Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M9.918 4.0006H7.082C6.23326 3.97706 5.52559 4.64492 5.5 5.4936V6.5076C5.52559 7.35629 6.23326 8.02415 7.082 8.0006H9.918C10.7667 8.02415 11.4744 7.35629 11.5 6.5076V5.4936C11.4744 4.64492 10.7667 3.97706 9.918 4.0006Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M15.082 13.0007H17.917C18.3333 13.0044 18.734 12.8425 19.0309 12.5507C19.3278 12.2588 19.4966 11.861 19.5 11.4447V5.55666C19.4966 5.14054 19.328 4.74282 19.0313 4.45101C18.7346 4.1592 18.3341 3.9972 17.918 4.00066H15.082C14.6659 3.9972 14.2654 4.1592 13.9687 4.45101C13.672 4.74282 13.5034 5.14054 13.5 5.55666V11.4447C13.5034 11.8608 13.672 12.2585 13.9687 12.5503C14.2654 12.8421 14.6659 13.0041 15.082 13.0007Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M15.082 19.0006H17.917C18.7661 19.0247 19.4744 18.3567 19.5 17.5076V16.4936C19.4744 15.6449 18.7667 14.9771 17.918 15.0006H15.082C14.2333 14.9771 13.5256 15.6449 13.5 16.4936V17.5066C13.525 18.3557 14.2329 19.0241 15.082 19.0006Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`,
+    dashboard: `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
+
+<svg
+   width="496"
+   height="528.03864"
+   viewBox="0 -0.5 15.5 16.501207"
+   fill="none"
+   version="1.1"
+   id="svg4"
+   sodipodi:docname="dashboard.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs4" />
+  <sodipodi:namedview
+     id="namedview4"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.97875"
+     inkscape:cx="247.76501"
+     inkscape:cy="280.45977"
+     inkscape:window-width="1920"
+     inkscape:window-height="1001"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg4" />
+  <path
+     fill-rule="evenodd"
+     clip-rule="evenodd"
+     d="M 5.168,6.2504898 H 2.332 c -0.41613,-0.00342 -0.81659,0.1586 -1.11327,0.4504 -0.29669,0.2918 -0.4653,0.6895 -0.46873,1.1056 V 13.69549 c 0.0077,0.8662 0.71584,1.5623 1.582,1.555 h 2.836 c 0.4161,0.0035 0.8166,-0.1585 1.1133,-0.4503 0.2967,-0.2918 0.4653,-0.6895 0.4687,-1.1057 V 7.8064898 c -0.0034,-0.4161 -0.172,-0.8138 -0.4687,-1.1056 -0.2967,-0.2918 -0.6972,-0.45382 -1.1133,-0.4504 z"
+     stroke="currentColor"
+     stroke-width="1.5"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="path1" />
+  <path
+     fill-rule="evenodd"
+     clip-rule="evenodd"
+     d="M 5.168,0.25058981 H 2.332 c -0.84874,-0.02354 -1.55641,0.64432 -1.582,1.49299999 v 1.014 c 0.02559,0.84869 0.73326,1.51655 1.582,1.493 h 2.836 c 0.8487,0.02355 1.5564,-0.64431 1.582,-1.493 v -1.014 C 6.7244,0.89490981 6.0167,0.22704981 5.168,0.25058981 Z"
+     stroke="currentColor"
+     stroke-width="1.5"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="path2" />
+  <path
+     fill-rule="evenodd"
+     clip-rule="evenodd"
+     d="m 10.332,9.2506898 h 2.835 c 0.4163,0.0037 0.817,-0.1582 1.1139,-0.45 0.2969,-0.2919 0.4657,-0.6897 0.4691,-1.106 v -5.88804 c -0.0034,-0.41612 -0.172,-0.81383999 -0.4687,-1.10564999 -0.2967,-0.29181 -0.6972,-0.45381 -1.1133,-0.45035 h -2.836 c -0.4161,-0.00346 -0.8166,0.15854 -1.1133,0.45035 C 8.922,0.99280981 8.7534,1.3905298 8.75,1.8066498 v 5.88804 c 0.0034,0.4161 0.172,0.8138 0.4687,1.1056 0.2967,0.2918 0.6972,0.4538 1.1133,0.4504 z"
+     stroke="currentColor"
+     stroke-width="1.5"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="path3" />
+  <path
+     fill-rule="evenodd"
+     clip-rule="evenodd"
+     d="m 10.332,15.25059 h 2.835 c 0.8491,0.0241 1.5574,-0.6439 1.583,-1.493 v -1.014 c -0.0256,-0.8487 -0.7333,-1.5165 -1.582,-1.493 h -2.836 c -0.8487,-0.0235 -1.5564,0.6443 -1.582,1.493 v 1.013 c 0.025,0.8491 0.7329,1.5175 1.582,1.494 z"
+     stroke="currentColor"
+     stroke-width="1.5"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="path4" />
+</svg>
+`,
     library: `<svg width="800px" height="800px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M4 4V20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M8 6V20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>

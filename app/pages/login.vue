@@ -31,13 +31,14 @@ const { handleSubmit, isSubmitting } = useForm({
 })
 
 const handleLogin = handleSubmit(async (values) => {
+    const payload: SignInPayload = {
+        username: values.username,
+        password: values.password
+    }
     try {
         const response = await $fetch<Promise<SignInResponse>>(`${baseUrl}/admin/auth/sign-in`, {
             method: 'POST',
-            body: {
-                username: values.username,
-                password: values.password
-            }
+            body: payload
         })
 
         tokenCookie.value = response.token

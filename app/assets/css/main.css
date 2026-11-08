@@ -12,3 +12,36 @@ body {
 * {
     transition: all 0.3s ease-in-out;
 }
+
+/* =================================================================
+   Global Blue Glassmorphism Scrollbar
+   ================================================================ */
+
+/* For Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(96, 165, 250, 0.5) rgba(255, 255, 255, 0.2);
+}
+
+/* For Chrome, Edge, and Safari */
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: rgba(96, 165, 250, 0.5); /* translucent blue-400 */
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: rgba(59, 130, 246, 0.7); /* darker blue-500 on hover */
+}

@@ -4,6 +4,13 @@ export interface GenresQuery {
     search?: string
 }
 
+export interface GenrePayload {
+    nameEn: string
+    nameRu: string
+    nameTr: string
+    nameTk: string
+}
+
 export interface GenreItem {
     id: number
     nameEn: string

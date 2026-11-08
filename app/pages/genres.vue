@@ -41,15 +41,17 @@ const fetchGenres = async () => {
     loading.value = true
 
     try {
+        const queryParams: GenresQuery = {
+            page: currentPage.value,
+            limit: limit.value,
+            ...(search.value ? { search: search.value } : {})
+        }
+
         const response = await $fetch<GenresResponse>(`${baseUrl}/admin/genres/get-all-genres`, {
             headers: {
                 Authorization: `Bearer ${token.value}`
             },
-            query: {
-                page: currentPage.value,
-                limit: limit.value,
-                ...(search.value ? { search: search.value } : {})
-            }
+            query: queryParams
         })
 
         genres.value = response.data.genres
@@ -114,19 +116,20 @@ const handleModalClose = () => {
 
 const handleSave = handleSubmit(async (values) => {
     try {
+        const payload: GenrePayload = {
+            nameEn: values.nameEn,
+            nameRu: values.nameRu,
+            nameTr: values.nameTr,
+            nameTk: values.nameTk
+        }
+
         if (isEditing.value) {
-            // PATCH request for update
             await $fetch(`${baseUrl}/admin/genres/update-genre/${editingGenreId.value}`, {
                 method: 'PATCH',
                 headers: {
                     Authorization: `Bearer ${token.value}`
                 },
-                body: {
-                    nameEn: values.nameEn,
-                    nameRu: values.nameRu,
-                    nameTr: values.nameTr,
-                    nameTk: values.nameTk
-                }
+                body: payload
             })
 
             toast.add({
@@ -140,12 +143,7 @@ const handleSave = handleSubmit(async (values) => {
                 headers: {
                     Authorization: `Bearer ${token.value}`
                 },
-                body: {
-                    nameEn: values.nameEn,
-                    nameRu: values.nameRu,
-                    nameTr: values.nameTr,
-                    nameTk: values.nameTk
-                }
+                body: payload
             })
 
             toast.add({

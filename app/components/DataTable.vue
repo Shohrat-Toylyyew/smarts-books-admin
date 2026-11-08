@@ -17,7 +17,6 @@ const baseFileUrl = useRuntimeConfig().public.baseFileUrl
 const emit = defineEmits<{
     edit: [row: T]
     delete: [row: T]
-    'update:page': [page: number]
 }>()
 
 const rowIndex = (index: number) => (currentPage.value - 1) * limit.value + index + 1
@@ -27,13 +26,15 @@ const handleDelete = (row: T) => emit('delete', row)
 </script>
 
 <template>
-    <div class="relative shadow-sm border border-gray-200/60 rounded-xl w-full overflow-x-auto">
+    <div
+        class="relative shadow-sm border border-gray-200/60 rounded-xl w-full min-w-0 max-w-full overflow-x-auto"
+    >
         <table class="divide-y divide-gray-200 min-w-full text-sm text-left">
             <thead
                 class="top-0 sticky bg-gray-50 font-medium text-[10px] text-gray-700 uppercase tracking-wider"
             >
                 <tr>
-                    <th class="px-4 py-3 w-10">#</th>
+                    <th class="px-4 py-3 w-10"></th>
                     <th
                         v-for="column in columns"
                         :key="column.key"
@@ -41,7 +42,7 @@ const handleDelete = (row: T) => emit('delete', row)
                     >
                         {{ column.label }}
                     </th>
-                    <th class="px-4 py-3 w-28 text-center">Actions</th>
+                    <th class="px-4 py-3 w-28 text-center"></th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-100 text-gray-900">
@@ -73,7 +74,7 @@ const handleDelete = (row: T) => emit('delete', row)
                                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                                     ></path>
                                 </svg>
-                                <span class="font-medium text-xs">Loading records...</span>
+                                <span class="font-medium text-xs">Loading...</span>
                             </div>
                         </td>
                     </tr>
@@ -104,6 +105,7 @@ const handleDelete = (row: T) => emit('delete', row)
                         class="hover:bg-gray-50 transition"
                     >
                         <td class="px-4 py-3 text-gray-500">{{ rowIndex(index) }}</td>
+
                         <td v-for="column in columns" :key="column.key" class="px-4 py-3">
                             <template v-if="column.key === 'avatar' || column.key === 'image'">
                                 <NuxtImg
@@ -119,25 +121,47 @@ const handleDelete = (row: T) => emit('delete', row)
                                     -
                                 </div>
                             </template>
+
+                            <!-- Handle Boolean values with custom texts -->
+                            <template v-else-if="typeof row[column.key] === 'boolean'">
+                                <span
+                                    :class="
+                                        row[column.key]
+                                            ? 'text-green-600 font-medium'
+                                            : 'text-red-600 font-medium'
+                                    "
+                                >
+                                    {{
+                                        row[column.key]
+                                            ? column.trueText || 'True'
+                                            : column.falseText || 'False'
+                                    }}
+                                </span>
+                            </template>
+
+                            <!-- Default text handler -->
                             <template v-else>
                                 {{ row[column.key] }}
                             </template>
                         </td>
-                        <td class="flex justify-center items-center gap-2 px-4 py-3">
-                            <button
-                                @click="handleEdit(row)"
-                                class="hover:bg-blue-50 p-2 rounded-md text-blue-600 transition"
-                                title="Edit"
-                            >
-                                <Icon name="edit" />
-                            </button>
-                            <button
-                                @click="handleDelete(row)"
-                                class="hover:bg-red-50 p-2 rounded-md text-red-600 transition"
-                                title="Delete"
-                            >
-                                <Icon name="delete" />
-                            </button>
+
+                        <td class="px-4 py-3 text-center">
+                            <div class="flex justify-center items-center gap-2">
+                                <button
+                                    @click="handleEdit(row)"
+                                    class="hover:bg-blue-50 p-2 rounded-md text-blue-600 transition"
+                                    title="Edit"
+                                >
+                                    <Icon name="edit" />
+                                </button>
+                                <button
+                                    @click="handleDelete(row)"
+                                    class="hover:bg-red-50 p-2 rounded-md text-red-600 transition"
+                                    title="Delete"
+                                >
+                                    <Icon name="delete" />
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 </template>
