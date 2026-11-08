@@ -219,80 +219,84 @@ const confirmDelete = async () => {
 </script>
 
 <template>
-    <DataTable
-        :data="admins"
-        :columns="adminColumns"
-        :loading="isLoading(LOADING_KEYS.isLoadData)"
-        emptyMessage="No admins found"
-        @edit="handleEditClick"
-        @delete="handleDeleteClick"
-    />
+    <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
+        <DataTable
+            :data="admins"
+            :columns="adminColumns"
+            :loading="isLoading(LOADING_KEYS.isLoadData)"
+            emptyMessage="No admins found"
+            @edit="handleEditClick"
+            @delete="handleDeleteClick"
+        />
 
-    <!-- Add/Edit Modal -->
-    <Modal
-        :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
-        :title="isEditing ? 'Edit Admin' : 'Create Admin'"
-        :loading="isSubmitting"
-        @save="handleSave"
-        @close="handleModalClose"
-    >
-        <form @submit.prevent="handleSave" class="space-y-3">
-            <InputField
-                id="username"
-                name="username"
-                placeholder="Enter username"
-                label="Username"
-            />
+        <!-- Add/Edit Modal -->
+        <Modal
+            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+            :title="isEditing ? 'Edit Admin' : 'Create Admin'"
+            :loading="isSubmitting"
+            @save="handleSave"
+            @close="handleModalClose"
+        >
+            <form @submit.prevent="handleSave" class="space-y-3">
+                <InputField
+                    id="username"
+                    name="username"
+                    placeholder="Enter username"
+                    label="Username"
+                />
 
-            <InputField
-                id="fullName"
-                name="fullName"
-                placeholder="Enter full name"
-                label="Full Name"
-            />
+                <InputField
+                    id="fullName"
+                    name="fullName"
+                    placeholder="Enter full name"
+                    label="Full Name"
+                />
 
-            <InputField
-                id="password"
-                name="password"
-                type="password"
-                :placeholder="isEditing ? 'Leave blank to keep current password' : 'Enter password'"
-                label="Password"
-            />
+                <InputField
+                    id="password"
+                    name="password"
+                    type="password"
+                    :placeholder="
+                        isEditing ? 'Leave blank to keep current password' : 'Enter password'
+                    "
+                    label="Password"
+                />
 
-            <DropdownField
-                id="role"
-                name="role"
-                label="Role"
-                placeholder="Select a role"
-                :options="roleOptions"
-            />
+                <DropdownField
+                    id="role"
+                    name="role"
+                    label="Role"
+                    placeholder="Select a role"
+                    :options="roleOptions"
+                />
 
-            <InputField
-                id="avatar"
-                name="avatar"
-                placeholder="Enter avatar image URL"
-                label="Avatar URL"
-            />
+                <InputField
+                    id="avatar"
+                    name="avatar"
+                    placeholder="Enter avatar image URL"
+                    label="Avatar URL"
+                />
 
-            <CheckboxField v-if="isEditing" id="status" name="status" label="Active Status" />
-        </form>
-    </Modal>
+                <CheckboxField v-if="isEditing" id="status" name="status" label="Active Status" />
+            </form>
+        </Modal>
 
-    <!-- Delete Confirmation Modal -->
-    <Modal
-        :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
-        title="Are you sure you want to delete?"
-        :loading="isLoading(LOADING_KEYS.isConfirm)"
-        saveText="Delete"
-        cancelText="Cancel"
-        @save="confirmDelete"
-        @close="handleDeleteModalClose"
-    >
-        <p class="text-gray-600 text-sm">
-            This action cannot be undone. This will permanently delete admin user
-            <span class="font-semibold text-gray-900">
-                {{ deletingAdmin?.fullName || deletingAdmin?.username }} </span
-            >.
-        </p>
-    </Modal>
+        <!-- Delete Confirmation Modal -->
+        <Modal
+            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
+            title="Are you sure you want to delete?"
+            :loading="isLoading(LOADING_KEYS.isConfirm)"
+            saveText="Delete"
+            cancelText="Cancel"
+            @save="confirmDelete"
+            @close="handleDeleteModalClose"
+        >
+            <p class="text-gray-600 text-sm">
+                This action cannot be undone. This will permanently delete admin user
+                <span class="font-semibold text-gray-900">
+                    {{ deletingAdmin?.fullName || deletingAdmin?.username }} </span
+                >.
+            </p>
+        </Modal>
+    </div>
 </template>

@@ -8,7 +8,7 @@ useHead({
 </script>
 
 <template>
-    <div class="">
+    <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
         {{ $route.path }}
     </div>
 </template>

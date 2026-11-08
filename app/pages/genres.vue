@@ -172,51 +172,53 @@ const handleSave = handleSubmit(async (values) => {
 </script>
 
 <template>
-    <DataTable
-        :data="genres"
-        :columns="genreColumns"
-        :loading="loading"
-        emptyMessage="No genres found"
-        @edit="handleEditClick"
-    />
+    <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
+        <DataTable
+            :data="genres"
+            :columns="genreColumns"
+            :loading="loading"
+            emptyMessage="No genres found"
+            @edit="handleEditClick"
+        />
 
-    <Modal
-        :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
-        :title="isEditing ? 'Edit Genre' : 'Create Genre'"
-        :loading="isSubmitting"
-        @save="handleSave"
-        @close="handleModalClose"
-    >
-        <form @submit.prevent="handleSave" class="space-y-3">
-            <InputField
-                id="nameEn"
-                name="nameEn"
-                placeholder="Enter name in English"
-                label="Name (En)"
-            />
+        <Modal
+            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+            :title="isEditing ? 'Edit Genre' : 'Create Genre'"
+            :loading="isSubmitting"
+            @save="handleSave"
+            @close="handleModalClose"
+        >
+            <form @submit.prevent="handleSave" class="space-y-3">
+                <InputField
+                    id="nameEn"
+                    name="nameEn"
+                    placeholder="Enter name in English"
+                    label="Name (En)"
+                />
 
-            <InputField
-                id="nameRu"
-                name="nameRu"
-                placeholder="Enter name in Russian"
-                label="Name (Ru)"
-            />
+                <InputField
+                    id="nameRu"
+                    name="nameRu"
+                    placeholder="Enter name in Russian"
+                    label="Name (Ru)"
+                />
 
-            <InputField
-                id="nameTr"
-                name="nameTr"
-                placeholder="Enter name in Turkish"
-                label="Name (Tr)"
-            />
+                <InputField
+                    id="nameTr"
+                    name="nameTr"
+                    placeholder="Enter name in Turkish"
+                    label="Name (Tr)"
+                />
 
-            <InputField
-                id="nameTk"
-                name="nameTk"
-                placeholder="Enter name in Turkmen"
-                label="Name (Tk)"
-            />
-        </form>
-    </Modal>
+                <InputField
+                    id="nameTk"
+                    name="nameTk"
+                    placeholder="Enter name in Turkmen"
+                    label="Name (Tk)"
+                />
+            </form>
+        </Modal>
+    </div>
 </template>
 
 <style scoped></style>

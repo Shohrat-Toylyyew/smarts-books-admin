@@ -21,7 +21,7 @@ const styles = computed(() => {
 
 const classes = computed(() => [
     // Base layout & iOS typography/transition physics
-    'relative inline-flex items-center justify-center px-5 py-2.5 font-semibold text-sm rounded-xl transition-all duration-200 select-none active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+    'relative inline-flex items-center cursor-pointer justify-center px-5 py-2.5 font-semibold text-sm rounded-xl transition-all duration-200 select-none active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
 
     // Variant: Default (Clean white card style with subtle shadow)
     {

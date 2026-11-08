@@ -72,18 +72,20 @@ fetchSeries()
 </script>
 
 <template>
-    <DataTable
-        :data="series"
-        :columns="seriesColumns"
-        :loading="loading"
-        emptyMessage="No series found"
-    />
+    <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
+        <DataTable
+            :data="series"
+            :columns="seriesColumns"
+            :loading="loading"
+            emptyMessage="No series found"
+        />
 
-    <Modal
-        :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
-        title="Series"
-        @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
-    ></Modal>
+        <Modal
+            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+            title="Series"
+            @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
+        ></Modal>
+    </div>
 </template>
 
 <style scoped></style>

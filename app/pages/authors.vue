@@ -72,16 +72,18 @@ fetchAuthors()
 </script>
 
 <template>
-    <DataTable
-        :data="authors"
-        :columns="authorColumns"
-        :loading="loading"
-        emptyMessage="No authors found"
-    />
+    <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
+        <DataTable
+            :data="authors"
+            :columns="authorColumns"
+            :loading="loading"
+            emptyMessage="No authors found"
+        />
 
-    <Modal
-        :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
-        title="Authors"
-        @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
-    ></Modal>
+        <Modal
+            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+            title="Authors"
+            @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
+        ></Modal>
+    </div>
 </template>

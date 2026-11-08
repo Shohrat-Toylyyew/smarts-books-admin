@@ -2,7 +2,9 @@
 definePageMeta({
     page: 'Files',
     validate(route) {
-        return ['pending', 'accepted', 'blocked'].includes(route.params.status as string)
+        return fileStatusesRaw
+            .map((status) => status.toLowerCase())
+            .includes(route.params.fileStatus as string)
     }
 })
 useHead({
@@ -12,12 +14,13 @@ useHead({
 const baseUrl = useRuntimeConfig().public.baseApiUrl
 const token = useCookie('token')
 const toggleStore = useToggleStore()
+const { fileStatusesRaw } = useEnums()
 const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
 const route = useRoute()
 
 onMounted(() => {
-    paginationStore.setPageKey(`files_${route.params.status}`)
+    paginationStore.setPageKey(`files_${route.params.fileStatus}`)
 })
 
 const files = ref<FileItem[]>()
@@ -47,7 +50,7 @@ const fetchFiles = async () => {
                 page: currentPage.value,
                 limit: limit.value,
                 ...(search.value ? { search: search.value } : {}),
-                status: String(route.params.status).toUpperCase()
+                status: String(route.params.fileStatus).toUpperCase()
             }
         })
         files.value = response.data.bookFiles
@@ -76,16 +79,18 @@ fetchFiles()
 </script>
 
 <template>
-    <DataTable
-        :data="files"
-        :columns="fileColumns"
-        :loading="loading"
-        emptyMessage="No files found"
-    />
+    <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
+        <DataTable
+            :data="files"
+            :columns="fileColumns"
+            :loading="loading"
+            emptyMessage="No files found"
+        />
 
-    <Modal
-        :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
-        title="Files"
-        @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
-    ></Modal>
+        <Modal
+            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+            title="Files"
+            @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
+        ></Modal>
+    </div>
 </template>

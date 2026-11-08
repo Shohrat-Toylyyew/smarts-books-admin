@@ -45,3 +45,20 @@ body {
 *::-webkit-scrollbar-thumb:hover {
     background: rgba(59, 130, 246, 0.7); /* darker blue-500 on hover */
 }
+
+.page-enter-active,
+.page-leave-active {
+    transition:
+        opacity 0.25s ease-in-out,
+        transform 0.25s ease-in-out;
+}
+
+.page-enter-from {
+    opacity: 0;
+    transform: translateX(-20px);
+}
+
+.page-leave-to {
+    opacity: 0;
+    transform: translateX(20px);
+}

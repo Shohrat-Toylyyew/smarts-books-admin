@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
 import { computed } from 'vue'
+import { formatBoolean } from '~/composables/helpers/format-boolean'
 import Icon from '~/UI/icon/Icon.vue'
 
 const props = defineProps<{
@@ -125,7 +126,7 @@ const handleDelete = (row: T) => emit('delete', row)
                                 </div>
                             </template>
 
-                            <!-- Handle Boolean values with custom texts -->
+                            <!-- Handle Boolean values with custom texts via composable helper -->
                             <template v-else-if="typeof row[column.key] === 'boolean'">
                                 <span
                                     :class="
@@ -135,9 +136,11 @@ const handleDelete = (row: T) => emit('delete', row)
                                     "
                                 >
                                     {{
-                                        row[column.key]
-                                            ? column.trueText || 'True'
-                                            : column.falseText || 'False'
+                                        formatBoolean(
+                                            row[column.key],
+                                            column.trueText,
+                                            column.falseText
+                                        )
                                     }}
                                 </span>
                             </template>
