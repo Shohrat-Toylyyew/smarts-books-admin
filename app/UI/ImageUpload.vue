@@ -95,11 +95,43 @@ const uploadFile = async (file: File) => {
     })
 }
 
-const removeImage = () => {
-    setValue(null)
-    if (fileInputRef.value) {
-        fileInputRef.value.value = ''
-    }
+const removeImage = async () => {
+    if (!value.value) return
+
+    const filePathToDelete = value.value
+
+    await performWithLoading(LOADING_KEYS.isFileDelete, async () => {
+        try {
+            await $fetch<{ success: boolean; message: string }>(
+                `${baseUrl}/admin/files/delete-image`,
+                {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${token.value}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: { filePath: filePathToDelete }
+                }
+            )
+
+            setValue(null)
+            toast.add({
+                title: 'Success',
+                description: 'Image deleted successfully',
+                color: 'success'
+            })
+        } catch (error: any) {
+            toast.add({
+                title: 'Error',
+                description: error.data?.message || 'Failed to delete image from storage',
+                color: 'error'
+            })
+        } finally {
+            if (fileInputRef.value) {
+                fileInputRef.value.value = ''
+            }
+        }
+    })
 }
 </script>
 
@@ -157,7 +189,7 @@ const removeImage = () => {
             class="relative flex items-center gap-3 bg-white/50 p-3 border border-gray-300 rounded-lg"
         >
             <div
-                class="relative flex-shrink-0 bg-gray-100 shadow-sm border rounded-md w-16 h-16 overflow-hidden"
+                class="relative bg-gray-100 shadow-sm border rounded-md w-16 h-16 overflow-hidden shrink-0"
             >
                 <NuxtImg :src="previewUrl" alt="Preview" class="w-full h-full object-cover" />
             </div>
@@ -170,16 +202,24 @@ const removeImage = () => {
                     type="button"
                     @click="triggerFileSelect"
                     class="bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-md font-medium text-blue-600 text-xs transition-colors"
-                    :disabled="isLoading(LOADING_KEYS.isFileUpload)"
+                    :disabled="
+                        isLoading(LOADING_KEYS.isFileUpload) || isLoading(LOADING_KEYS.isFileDelete)
+                    "
                 >
                     Change
                 </button>
                 <button
                     type="button"
                     @click="removeImage"
-                    class="bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-md font-medium text-red-600 text-xs transition-colors"
-                    :disabled="isLoading(LOADING_KEYS.isFileUpload)"
+                    class="flex items-center gap-1.5 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-md font-medium text-red-600 text-xs transition-colors"
+                    :disabled="
+                        isLoading(LOADING_KEYS.isFileUpload) || isLoading(LOADING_KEYS.isFileDelete)
+                    "
                 >
+                    <span
+                        v-if="isLoading(LOADING_KEYS.isFileDelete)"
+                        class="border-2 border-red-600 border-t-transparent rounded-full w-3 h-3 animate-spin"
+                    ></span>
                     Remove
                 </button>
             </div>
