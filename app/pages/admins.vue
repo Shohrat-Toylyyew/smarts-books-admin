@@ -8,6 +8,7 @@ import DropdownField from '~/UI/DropdownField.vue'
 import Modal from '~/components/modal/Modal.vue'
 import type { AdminItem, AdminsResponse, AdminsQuery, AdminPayload } from '~/types/Admin'
 import { Role } from '~/types/enums/Role'
+import ImageUpload from '~/UI/ImageUpload.vue'
 
 // --- Page Meta & Head ---
 definePageMeta({ page: 'Admins' })
@@ -270,12 +271,7 @@ const confirmDelete = async () => {
                     :options="roleOptions"
                 />
 
-                <InputField
-                    id="avatar"
-                    name="avatar"
-                    placeholder="Enter avatar image URL"
-                    label="Avatar URL"
-                />
+                <ImageUpload id="avatar" name="avatar" label="Avatar Image" category="admin" />
 
                 <CheckboxField v-if="isEditing" id="status" name="status" label="Active Status" />
             </form>

@@ -3,74 +3,74 @@ export const icons = {
 <!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
 
 <svg
-   width="496"
-   height="528.03864"
-   viewBox="0 -0.5 15.5 16.501207"
-   fill="none"
-   version="1.1"
-   id="svg4"
-   sodipodi:docname="dashboard.svg"
-   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg">
-  <defs
-     id="defs4" />
-  <sodipodi:namedview
-     id="namedview4"
-     pagecolor="currentColor"
-     bordercolor="#000000"
-     borderopacity="0.25"
-     inkscape:showpageshadow="2"
-     inkscape:pageopacity="0.0"
-     inkscape:pagecheckerboard="0"
-     inkscape:deskcolor="#d1d1d1"
-     inkscape:zoom="0.97875"
-     inkscape:cx="247.76501"
-     inkscape:cy="280.45977"
-     inkscape:window-width="1920"
-     inkscape:window-height="1001"
-     inkscape:window-x="-9"
-     inkscape:window-y="-9"
-     inkscape:window-maximized="1"
-     inkscape:current-layer="svg4" />
-  <path
-     fill-rule="evenodd"
-     clip-rule="evenodd"
-     d="M 5.168,6.2504898 H 2.332 c -0.41613,-0.00342 -0.81659,0.1586 -1.11327,0.4504 -0.29669,0.2918 -0.4653,0.6895 -0.46873,1.1056 V 13.69549 c 0.0077,0.8662 0.71584,1.5623 1.582,1.555 h 2.836 c 0.4161,0.0035 0.8166,-0.1585 1.1133,-0.4503 0.2967,-0.2918 0.4653,-0.6895 0.4687,-1.1057 V 7.8064898 c -0.0034,-0.4161 -0.172,-0.8138 -0.4687,-1.1056 -0.2967,-0.2918 -0.6972,-0.45382 -1.1133,-0.4504 z"
-     stroke="currentColor"
-     stroke-width="1.5"
-     stroke-linecap="round"
-     stroke-linejoin="round"
-     id="path1" />
-  <path
-     fill-rule="evenodd"
-     clip-rule="evenodd"
-     d="M 5.168,0.25058981 H 2.332 c -0.84874,-0.02354 -1.55641,0.64432 -1.582,1.49299999 v 1.014 c 0.02559,0.84869 0.73326,1.51655 1.582,1.493 h 2.836 c 0.8487,0.02355 1.5564,-0.64431 1.582,-1.493 v -1.014 C 6.7244,0.89490981 6.0167,0.22704981 5.168,0.25058981 Z"
-     stroke="currentColor"
-     stroke-width="1.5"
-     stroke-linecap="round"
-     stroke-linejoin="round"
-     id="path2" />
-  <path
-     fill-rule="evenodd"
-     clip-rule="evenodd"
-     d="m 10.332,9.2506898 h 2.835 c 0.4163,0.0037 0.817,-0.1582 1.1139,-0.45 0.2969,-0.2919 0.4657,-0.6897 0.4691,-1.106 v -5.88804 c -0.0034,-0.41612 -0.172,-0.81383999 -0.4687,-1.10564999 -0.2967,-0.29181 -0.6972,-0.45381 -1.1133,-0.45035 h -2.836 c -0.4161,-0.00346 -0.8166,0.15854 -1.1133,0.45035 C 8.922,0.99280981 8.7534,1.3905298 8.75,1.8066498 v 5.88804 c 0.0034,0.4161 0.172,0.8138 0.4687,1.1056 0.2967,0.2918 0.6972,0.4538 1.1133,0.4504 z"
-     stroke="currentColor"
-     stroke-width="1.5"
-     stroke-linecap="round"
-     stroke-linejoin="round"
-     id="path3" />
-  <path
-     fill-rule="evenodd"
-     clip-rule="evenodd"
-     d="m 10.332,15.25059 h 2.835 c 0.8491,0.0241 1.5574,-0.6439 1.583,-1.493 v -1.014 c -0.0256,-0.8487 -0.7333,-1.5165 -1.582,-1.493 h -2.836 c -0.8487,-0.0235 -1.5564,0.6443 -1.582,1.493 v 1.013 c 0.025,0.8491 0.7329,1.5175 1.582,1.494 z"
-     stroke="currentColor"
-     stroke-width="1.5"
-     stroke-linecap="round"
-     stroke-linejoin="round"
-     id="path4" />
+width="496"
+height="528.03864"
+viewBox="0 -0.5 15.5 16.501207"
+fill="none"
+version="1.1"
+id="svg4"
+sodipodi:docname="dashboard.svg"
+inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+xmlns="http://www.w3.org/2000/svg"
+xmlns:svg="http://www.w3.org/2000/svg">
+<defs
+id="defs4" />
+<sodipodi:namedview
+id="namedview4"
+pagecolor="currentColor"
+bordercolor="#000000"
+borderopacity="0.25"
+inkscape:showpageshadow="2"
+inkscape:pageopacity="0.0"
+inkscape:pagecheckerboard="0"
+inkscape:deskcolor="#d1d1d1"
+inkscape:zoom="0.97875"
+inkscape:cx="247.76501"
+inkscape:cy="280.45977"
+inkscape:window-width="1920"
+inkscape:window-height="1001"
+inkscape:window-x="-9"
+inkscape:window-y="-9"
+inkscape:window-maximized="1"
+inkscape:current-layer="svg4" />
+<path
+fill-rule="evenodd"
+clip-rule="evenodd"
+d="M 5.168,6.2504898 H 2.332 c -0.41613,-0.00342 -0.81659,0.1586 -1.11327,0.4504 -0.29669,0.2918 -0.4653,0.6895 -0.46873,1.1056 V 13.69549 c 0.0077,0.8662 0.71584,1.5623 1.582,1.555 h 2.836 c 0.4161,0.0035 0.8166,-0.1585 1.1133,-0.4503 0.2967,-0.2918 0.4653,-0.6895 0.4687,-1.1057 V 7.8064898 c -0.0034,-0.4161 -0.172,-0.8138 -0.4687,-1.1056 -0.2967,-0.2918 -0.6972,-0.45382 -1.1133,-0.4504 z"
+stroke="currentColor"
+stroke-width="1.5"
+stroke-linecap="round"
+stroke-linejoin="round"
+id="path1" />
+<path
+fill-rule="evenodd"
+clip-rule="evenodd"
+d="M 5.168,0.25058981 H 2.332 c -0.84874,-0.02354 -1.55641,0.64432 -1.582,1.49299999 v 1.014 c 0.02559,0.84869 0.73326,1.51655 1.582,1.493 h 2.836 c 0.8487,0.02355 1.5564,-0.64431 1.582,-1.493 v -1.014 C 6.7244,0.89490981 6.0167,0.22704981 5.168,0.25058981 Z"
+stroke="currentColor"
+stroke-width="1.5"
+stroke-linecap="round"
+stroke-linejoin="round"
+id="path2" />
+<path
+fill-rule="evenodd"
+clip-rule="evenodd"
+d="m 10.332,9.2506898 h 2.835 c 0.4163,0.0037 0.817,-0.1582 1.1139,-0.45 0.2969,-0.2919 0.4657,-0.6897 0.4691,-1.106 v -5.88804 c -0.0034,-0.41612 -0.172,-0.81383999 -0.4687,-1.10564999 -0.2967,-0.29181 -0.6972,-0.45381 -1.1133,-0.45035 h -2.836 c -0.4161,-0.00346 -0.8166,0.15854 -1.1133,0.45035 C 8.922,0.99280981 8.7534,1.3905298 8.75,1.8066498 v 5.88804 c 0.0034,0.4161 0.172,0.8138 0.4687,1.1056 0.2967,0.2918 0.6972,0.4538 1.1133,0.4504 z"
+stroke="currentColor"
+stroke-width="1.5"
+stroke-linecap="round"
+stroke-linejoin="round"
+id="path3" />
+<path
+fill-rule="evenodd"
+clip-rule="evenodd"
+d="m 10.332,15.25059 h 2.835 c 0.8491,0.0241 1.5574,-0.6439 1.583,-1.493 v -1.014 c -0.0256,-0.8487 -0.7333,-1.5165 -1.582,-1.493 h -2.836 c -0.8487,-0.0235 -1.5564,0.6443 -1.582,1.493 v 1.013 c 0.025,0.8491 0.7329,1.5175 1.582,1.494 z"
+stroke="currentColor"
+stroke-width="1.5"
+stroke-linecap="round"
+stroke-linejoin="round"
+id="path4" />
 </svg>
 `,
     library: `<svg width="800px" height="800px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -137,37 +137,37 @@ export const icons = {
 <path d="M20.7457 3.32851C20.3552 2.93798 19.722 2.93798 19.3315 3.32851L12.0371 10.6229L4.74275 3.32851C4.35223 2.93798 3.71906 2.93798 3.32854 3.32851C2.93801 3.71903 2.93801 4.3522 3.32854 4.74272L10.6229 12.0371L3.32856 19.3314C2.93803 19.722 2.93803 20.3551 3.32856 20.7457C3.71908 21.1362 4.35225 21.1362 4.74277 20.7457L12.0371 13.4513L19.3315 20.7457C19.722 21.1362 20.3552 21.1362 20.7457 20.7457C21.1362 20.3551 21.1362 19.722 20.7457 19.3315L13.4513 12.0371L20.7457 4.74272C21.1362 4.3522 21.1362 3.71903 20.7457 3.32851Z" fill="#0F0F0F"/>
 </svg>`,
     emptyList: `<svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    stroke-width="1.5"
-    d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
-    /> </svg>`,
+<path
+stroke-linecap="round"
+stroke-linejoin="round"
+stroke-width="1.5"
+d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+/> </svg>`,
     edit: `<svg
-    class="w-4 h-4"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-    >
-    <path
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    stroke-width="2"
-    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-    />
-    </svg>`,
-    delete: `<svg
-    class="w-4 h-4"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
+class="w-4 h-4"
+fill="none"
+stroke="currentColor"
+viewBox="0 0 24 24"
 >
-    <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-    />
+<path
+stroke-linecap="round"
+stroke-linejoin="round"
+stroke-width="2"
+d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+/>
+</svg>`,
+    delete: `<svg
+class="w-4 h-4"
+fill="none"
+stroke="currentColor"
+viewBox="0 0 24 24"
+>
+<path
+stroke-linecap="round"
+stroke-linejoin="round"
+stroke-width="2"
+d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+/>
 </svg>`,
     passwordShow: `<?xml version="1.0" encoding="utf-8"?><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
 <svg width="800px" height="800px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -184,5 +184,13 @@ export const icons = {
     chevronDown: `<?xml version="1.0" encoding="utf-8"?><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
 <svg width="800px" height="800px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M4.29289 8.29289C4.68342 7.90237 5.31658 7.90237 5.70711 8.29289L12 14.5858L18.2929 8.29289C18.6834 7.90237 19.3166 7.90237 19.7071 8.29289C20.0976 8.68342 20.0976 9.31658 19.7071 9.70711L12.7071 16.7071C12.3166 17.0976 11.6834 17.0976 11.2929 16.7071L4.29289 9.70711C3.90237 9.31658 3.90237 8.68342 4.29289 8.29289Z" fill="currentColor"/>
+</svg>`,
+    image: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path
+stroke-linecap="round"
+stroke-linejoin="round"
+stroke-width="2"
+d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+/>
 </svg>`
 }
