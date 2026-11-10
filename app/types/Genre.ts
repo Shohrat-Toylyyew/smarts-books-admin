@@ -29,3 +29,7 @@ export interface GenresResponse {
     message: string
     data: GenresListData
 }
+
+export interface CreateMultipleGenresPayload {
+    genres: GenrePayload[]
+}

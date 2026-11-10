@@ -1,19 +1,35 @@
 <script lang="ts" setup>
 import Button from '~/UI/Button.vue'
+import SearchField from '~/UI/SearchField.vue'
 
-const toggleStore = useToggleStore()
+const {
+    searchQuery,
+    searchPlaceholder,
+    showSearch,
+    createButtonText,
+    showCreateButton,
+    createButtonAction
+} = useHeaderState()
 </script>
 
 <template>
     <div
-        class="z-50 flex justify-between items-center gap-3 bg-white/40 shadow-blue-200/50 shadow-xl backdrop-blur-lg p-3 border-white/60 rounded-2xl w-full h-15"
+        class="z-50 flex justify-between items-center gap-3 bg-white/40 shadow-blue-200/50 shadow-xl backdrop-blur-lg px-4 py-3 border-white/60 rounded-2xl w-full h-15"
     >
-        <div></div>
-        <div class="flex gap-3">
+        <!-- Global Search Bar -->
+        <div v-if="showSearch" class="w-72">
+            <SearchField v-model="searchQuery" :placeholder="searchPlaceholder" />
+        </div>
+        <div v-else></div>
+
+        <!-- Dynamic Action Button & Profile -->
+        <div class="flex items-center gap-3">
             <Button
-                @click="toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)"
+                v-if="showCreateButton"
+                type="button"
                 variant="primary-blue"
-                title="Add +"
+                :title="createButtonText"
+                @click="createButtonAction()"
             />
             <Profile />
         </div>

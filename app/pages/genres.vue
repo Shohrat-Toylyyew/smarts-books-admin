@@ -1,9 +1,15 @@
 <script lang="ts" setup>
-import { useForm } from 'vee-validate'
+import { useForm, useFieldArray } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
 import InputField from '~/UI/InputField.vue'
-import type { GenreItem, GenresResponse } from '~/types/Genre'
+import type {
+    GenreItem,
+    GenresResponse,
+    CreateMultipleGenresPayload,
+    GenrePayload
+} from '~/types/Genre'
+import Icon from '~/UI/icon/Icon.vue'
 
 definePageMeta({
     page: 'Genres'
@@ -19,9 +25,21 @@ const toast = useToast()
 
 const genres = ref<GenreItem[]>()
 const loading = ref(false)
-const search = ref('')
 const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
+
+// --- Global Header Integration ---
+const {
+    searchQuery: search,
+    searchPlaceholder,
+    createButtonText,
+    createButtonAction
+} = useHeaderState()
+
+searchPlaceholder.value = 'Search genres...'
+createButtonText.value = 'Create Genres'
+createButtonAction.value = () => handleOpenCreateModal()
+// ---------------------------------
 
 const editingGenreId = ref<number | null>(null)
 const isEditing = computed(() => editingGenreId.value !== null)
@@ -78,32 +96,52 @@ watch(search, () => {
 
 fetchGenres()
 
+// Validation schema for an individual genre row
+const singleGenreSchema = {
+    nameEn: z.string().min(1, 'Name En is required'),
+    nameRu: z.string().min(1, 'Name Ru is required'),
+    nameTr: z.string().min(1, 'Name Tr is required'),
+    nameTk: z.string().min(1, 'Name Tk is required')
+}
+
 const genreSchema = toTypedSchema(
     z.object({
-        nameEn: z.string().min(1, 'Name En is required'),
-        nameRu: z.string().min(1, 'Name Ru is required'),
-        nameTr: z.string().min(1, 'Name Tr is required'),
-        nameTk: z.string().min(1, 'Name Tk is required')
+        genres: z.array(z.object(singleGenreSchema)).min(1, 'At least one genre is required')
     })
 )
 
-const { handleSubmit, isSubmitting, setValues, resetForm } = useForm({
+const { handleSubmit, isSubmitting, resetForm, setValues } = useForm({
     validationSchema: genreSchema,
     initialValues: {
-        nameEn: '',
-        nameRu: '',
-        nameTr: '',
-        nameTk: ''
+        genres: [{ nameEn: '', nameRu: '', nameTr: '', nameTk: '' }]
     }
 })
 
+const { fields, push, remove } = useFieldArray('genres')
+
+const handleOpenCreateModal = () => {
+    editingGenreId.value = null
+    resetForm({
+        values: {
+            genres: [{ nameEn: '', nameRu: '', nameTr: '', nameTk: '' }]
+        }
+    })
+    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
+}
+
 const handleEditClick = (genre: GenreItem) => {
     editingGenreId.value = genre.id
-    setValues({
-        nameEn: genre.nameEn,
-        nameRu: genre.nameRu,
-        nameTr: genre.nameTr,
-        nameTk: genre.nameTk
+    resetForm({
+        values: {
+            genres: [
+                {
+                    nameEn: genre.nameEn,
+                    nameRu: genre.nameRu,
+                    nameTr: genre.nameTr,
+                    nameTk: genre.nameTk
+                }
+            ]
+        }
     })
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
 }
@@ -116,14 +154,13 @@ const handleModalClose = () => {
 
 const handleSave = handleSubmit(async (values) => {
     try {
-        const payload: GenrePayload = {
-            nameEn: values.nameEn,
-            nameRu: values.nameRu,
-            nameTr: values.nameTr,
-            nameTk: values.nameTk
-        }
-
-        if (isEditing.value) {
+        if (isEditing.value && editingGenreId.value !== null) {
+            const payload: GenrePayload = values.genres[0] ?? {
+                nameEn: '',
+                nameRu: '',
+                nameTr: '',
+                nameTk: ''
+            }
             await $fetch(`${baseUrl}/admin/genres/update-genre/${editingGenreId.value}`, {
                 method: 'PATCH',
                 headers: {
@@ -138,7 +175,11 @@ const handleSave = handleSubmit(async (values) => {
                 color: 'success'
             })
         } else {
-            await $fetch<GenreItem>(`${baseUrl}/admin/genres/create-genre`, {
+            const payload: CreateMultipleGenresPayload = {
+                genres: values.genres
+            }
+
+            await $fetch(`${baseUrl}/admin/genres/create-multiple-genres`, {
                 method: 'POST',
                 headers: {
                     Authorization: `Bearer ${token.value}`
@@ -148,7 +189,7 @@ const handleSave = handleSubmit(async (values) => {
 
             toast.add({
                 title: 'Success',
-                description: 'Successfully created genre',
+                description: `Successfully created ${values.genres.length} genre(s)`,
                 color: 'success'
             })
         }
@@ -183,42 +224,79 @@ const handleSave = handleSubmit(async (values) => {
 
         <Modal
             :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
-            :title="isEditing ? 'Edit Genre' : 'Create Genre'"
+            :title="isEditing ? 'Edit Genre' : 'Create Multiple Genres'"
             :loading="isSubmitting"
             @save="handleSave"
             @close="handleModalClose"
         >
-            <form @submit.prevent="handleSave" class="space-y-3">
-                <InputField
-                    id="nameEn"
-                    name="nameEn"
-                    placeholder="Enter name in English"
-                    label="Name (En)"
-                />
+            <form @submit.prevent="handleSave" class="space-y-6">
+                <div class="space-y-4 pr-1 max-h-[60vh] overflow-y-auto">
+                    <div
+                        v-for="(field, index) in fields"
+                        :key="field.key"
+                        class="relative bg-gray-50 p-4 border border-gray-200 rounded-lg transition-all"
+                    >
+                        <div class="flex justify-between items-center mb-3">
+                            <span
+                                class="font-medium text-gray-700 text-xs uppercase tracking-wider"
+                            >
+                                Genre #{{ index + 1 }}
+                            </span>
+                            <button
+                                v-if="!isEditing && fields.length > 1"
+                                type="button"
+                                class="flex items-center gap-1 font-semibold text-red-500 hover:text-red-700 text-xs transition-colors cursor-pointer"
+                                @click="remove(index)"
+                            >
+                                <Icon name="delete" />
+                                Remove
+                            </button>
+                        </div>
 
-                <InputField
-                    id="nameRu"
-                    name="nameRu"
-                    placeholder="Enter name in Russian"
-                    label="Name (Ru)"
-                />
+                        <div class="gap-3 grid grid-cols-1 md:grid-cols-2">
+                            <InputField
+                                :id="`genres[${index}].nameEn`"
+                                :name="`genres[${index}].nameEn`"
+                                placeholder="Enter name in English"
+                                label="Name (En)"
+                            />
 
-                <InputField
-                    id="nameTr"
-                    name="nameTr"
-                    placeholder="Enter name in Turkish"
-                    label="Name (Tr)"
-                />
+                            <InputField
+                                :id="`genres[${index}].nameRu`"
+                                :name="`genres[${index}].nameRu`"
+                                placeholder="Enter name in Russian"
+                                label="Name (Ru)"
+                            />
 
-                <InputField
-                    id="nameTk"
-                    name="nameTk"
-                    placeholder="Enter name in Turkmen"
-                    label="Name (Tk)"
-                />
+                            <InputField
+                                :id="`genres[${index}].nameTr`"
+                                :name="`genres[${index}].nameTr`"
+                                placeholder="Enter name in Turkish"
+                                label="Name (Tr)"
+                            />
+
+                            <InputField
+                                :id="`genres[${index}].nameTk`"
+                                :name="`genres[${index}].nameTk`"
+                                placeholder="Enter name in Turkmen"
+                                label="Name (Tk)"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Row Button (Hidden during single edit mode) -->
+                <div v-if="!isEditing" class="pt-2">
+                    <button
+                        type="button"
+                        class="flex justify-center items-center gap-2 bg-blue-50/50 py-2.5 border-2 border-blue-300 hover:border-blue-500 border-dashed rounded-lg w-full font-medium text-blue-600 hover:text-blue-700 text-sm transition-colors cursor-pointer"
+                        @click="push({ nameEn: '', nameRu: '', nameTr: '', nameTk: '' })"
+                    >
+                        <Icon name="plus" />
+                        Add Another Genre
+                    </button>
+                </div>
             </form>
         </Modal>
     </div>
 </template>
-
-<style scoped></style>
