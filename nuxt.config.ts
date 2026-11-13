@@ -31,6 +31,7 @@ export default defineNuxtConfig({
 
     i18n: {
         defaultLocale: 'tk',
+        strategy: 'no_prefix',
         locales: [
             { code: 'tk', name: 'Türkmen', file: 'tk.json' },
             { code: 'en', name: 'English', file: 'en.json' },

@@ -7,9 +7,11 @@ import type {
     GenreItem,
     GenresResponse,
     CreateMultipleGenresPayload,
-    GenrePayload
+    GenrePayload,
+    GenresQuery
 } from '~/types/Genre'
 import Icon from '~/UI/icon/Icon.vue'
+import Modal from '~/components/modal/Modal.vue'
 
 definePageMeta({
     page: 'Genres'
@@ -22,11 +24,16 @@ const baseUrl = useRuntimeConfig().public.baseApiUrl
 const token = useCookie('token')
 const toggleStore = useToggleStore()
 const toast = useToast()
-
-const genres = ref<GenreItem[]>()
-const loading = ref(false)
 const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
+const { performWithLoading, isLoading, LOADING_KEYS } = usePerformWithLoading()
+
+// --- State ---
+const genres = ref<GenreItem[]>([])
+const editingGenreId = ref<number | null>(null)
+const deletingGenre = ref<GenreItem | null>(null)
+
+const isEditing = computed(() => editingGenreId.value !== null)
 
 // --- Global Header Integration ---
 const {
@@ -41,9 +48,6 @@ createButtonText.value = 'Create Genres'
 createButtonAction.value = () => handleOpenCreateModal()
 // ---------------------------------
 
-const editingGenreId = ref<number | null>(null)
-const isEditing = computed(() => editingGenreId.value !== null)
-
 onMounted(() => {
     paginationStore.setPageKey('genres')
 })
@@ -55,10 +59,9 @@ const genreColumns = ref<Column[]>([
     { key: 'nameTk', label: 'Name Tk' }
 ])
 
+// --- Data Fetching ---
 const fetchGenres = async () => {
-    loading.value = true
-
-    try {
+    await performWithLoading(LOADING_KEYS.isLoadData, async () => {
         const queryParams: GenresQuery = {
             page: currentPage.value,
             limit: limit.value,
@@ -74,29 +77,22 @@ const fetchGenres = async () => {
 
         genres.value = response.data.genres
         totalItems.value = response.data.totalCount
-    } finally {
-        loading.value = false
-    }
+    })
 }
 
-watch([currentPage, limit], () => {
-    fetchGenres()
-})
+// --- Lifecycle & Watchers ---
+watch([currentPage, limit], fetchGenres)
 
 let searchTimeout: NodeJS.Timeout | null = null
 watch(search, () => {
     currentPage.value = 1
-
     if (searchTimeout) clearTimeout(searchTimeout)
-
-    searchTimeout = setTimeout(() => {
-        fetchGenres()
-    }, 400)
+    searchTimeout = setTimeout(fetchGenres, 400)
 })
 
 fetchGenres()
 
-// Validation schema for an individual genre row
+// --- Validation Schema ---
 const singleGenreSchema = {
     nameEn: z.string().min(1, 'Name En is required'),
     nameRu: z.string().min(1, 'Name Ru is required'),
@@ -110,7 +106,7 @@ const genreSchema = toTypedSchema(
     })
 )
 
-const { handleSubmit, isSubmitting, resetForm, setValues } = useForm({
+const { handleSubmit, isSubmitting, resetForm } = useForm({
     validationSchema: genreSchema,
     initialValues: {
         genres: [{ nameEn: '', nameRu: '', nameTr: '', nameTk: '' }]
@@ -119,6 +115,7 @@ const { handleSubmit, isSubmitting, resetForm, setValues } = useForm({
 
 const { fields, push, remove } = useFieldArray('genres')
 
+// --- Modal & Action Handlers ---
 const handleOpenCreateModal = () => {
     editingGenreId.value = null
     resetForm({
@@ -152,6 +149,17 @@ const handleModalClose = () => {
     toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)
 }
 
+const handleDeleteClick = (genre: GenreItem) => {
+    deletingGenre.value = genre
+    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalConfirm)
+}
+
+const handleDeleteModalClose = () => {
+    deletingGenre.value = null
+    toggleStore.handleClose(TOGGLE_KEYS.toggleModalConfirm)
+}
+
+// --- API Mutations ---
 const handleSave = handleSubmit(async (values) => {
     try {
         if (isEditing.value && editingGenreId.value !== null) {
@@ -198,7 +206,6 @@ const handleSave = handleSubmit(async (values) => {
         fetchGenres()
     } catch (error: any) {
         let errorMessage = 'An unexpected error occurred'
-
         if (error.data?.message) {
             errorMessage = error.data.message
         }
@@ -210,6 +217,38 @@ const handleSave = handleSubmit(async (values) => {
         })
     }
 })
+
+const confirmDelete = async () => {
+    if (!deletingGenre.value) return
+
+    await performWithLoading(LOADING_KEYS.isConfirm, async () => {
+        try {
+            await $fetch(`${baseUrl}/admin/genres/delete-genre/${deletingGenre.value?.id}`, {
+                method: 'DELETE',
+                headers: {
+                    Authorization: `Bearer ${token.value}`
+                }
+            })
+
+            genres.value = genres.value?.filter((item) => item.id !== deletingGenre.value?.id)
+            totalItems.value -= 1
+
+            toast.add({
+                title: 'Success',
+                description: 'Successfully deleted genre',
+                color: 'success'
+            })
+
+            handleDeleteModalClose()
+        } catch (error: any) {
+            toast.add({
+                title: 'Error',
+                description: error.data?.message || 'An unexpected error occurred',
+                color: 'error'
+            })
+        }
+    })
+}
 </script>
 
 <template>
@@ -217,11 +256,13 @@ const handleSave = handleSubmit(async (values) => {
         <DataTable
             :data="genres"
             :columns="genreColumns"
-            :loading="loading"
+            :loading="isLoading(LOADING_KEYS.isLoadData)"
             emptyMessage="No genres found"
             @edit="handleEditClick"
+            @delete="handleDeleteClick"
         />
 
+        <!-- Add/Edit Modal -->
         <Modal
             :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
             :title="isEditing ? 'Edit Genre' : 'Create Multiple Genres'"
@@ -297,6 +338,24 @@ const handleSave = handleSubmit(async (values) => {
                     </button>
                 </div>
             </form>
+        </Modal>
+
+        <!-- Delete Confirmation Modal -->
+        <Modal
+            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
+            title="Are you sure you want to delete?"
+            :loading="isLoading(LOADING_KEYS.isConfirm)"
+            saveText="Delete"
+            cancelText="Cancel"
+            @save="confirmDelete"
+            @close="handleDeleteModalClose"
+        >
+            <p class="text-gray-600 text-sm">
+                This action cannot be undone. This will permanently delete genre
+                <span class="font-semibold text-gray-900">
+                    {{ deletingGenre?.nameEn }} </span
+                >.
+            </p>
         </Modal>
     </div>
 </template>

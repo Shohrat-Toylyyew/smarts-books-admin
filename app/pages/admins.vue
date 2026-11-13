@@ -25,9 +25,19 @@ const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
 const { roleOptions, rolesRaw } = useEnums()
 const { performWithLoading, isLoading, LOADING_KEYS } = usePerformWithLoading()
 
+const {
+    searchQuery: search,
+    searchPlaceholder,
+    createButtonText,
+    createButtonAction
+} = useHeaderState()
+
+searchPlaceholder.value = 'Search admins...'
+createButtonText.value = 'Create Admin'
+createButtonAction.value = () => handleOpenCreateModal()
+
 // --- State ---
 const admins = ref<AdminItem[]>([])
-const search = ref('')
 const editingAdminId = ref<string | null>(null)
 const deletingAdmin = ref<AdminItem | null>(null)
 
@@ -59,17 +69,27 @@ const adminSchema = computed(() =>
     )
 )
 
+const initialValues = {
+    username: '',
+    fullName: '',
+    password: '',
+    role: '',
+    avatar: '',
+    status: true
+}
+
 const { handleSubmit, isSubmitting, setValues, resetForm } = useForm({
     validationSchema: adminSchema,
-    initialValues: {
-        username: '',
-        fullName: '',
-        password: '',
-        role: '',
-        avatar: '',
-        status: true
-    }
+    initialValues: initialValues
 })
+
+const handleOpenCreateModal = () => {
+    editingAdminId.value = null
+    resetForm({
+        values: initialValues
+    })
+    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
+}
 
 // --- Data Fetching ---
 const fetchAdmins = async () => {

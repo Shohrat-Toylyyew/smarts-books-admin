@@ -55,7 +55,7 @@ const styles = computed(() => {
                 @click="togglePasswordVisibility"
                 class="right-3 absolute flex items-center focus:outline-none text-gray-500 hover:text-gray-700"
             >
-                <Icon :name="showPassword ? 'passwordHide' : 'passwordShow'" :size="18" />
+                <Icon :name="showPassword ? 'eyeOff' : 'eye'" :size="18" />
             </button>
         </div>
         <span v-if="errorMessage" class="text-[11px] text-red-500">{{ errorMessage }}</span>

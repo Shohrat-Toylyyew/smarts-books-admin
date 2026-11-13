@@ -189,7 +189,7 @@ const removeImage = async () => {
             class="relative flex items-center gap-3 bg-white/50 p-3 border border-gray-300 rounded-lg"
         >
             <div
-                class="relative bg-gray-100 shadow-sm border rounded-md w-16 h-16 overflow-hidden shrink-0"
+                class="relative bg-gray-100 shadow-sm border rounded-md w-40 h-40 overflow-hidden shrink-0"
             >
                 <NuxtImg :src="previewUrl" alt="Preview" class="w-full h-full object-cover" />
             </div>

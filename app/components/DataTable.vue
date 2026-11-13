@@ -14,30 +14,53 @@ const items = computed(() => props.data ?? [])
 const paginationStore = usePaginationStore()
 const { currentPage, limit } = storeToRefs(paginationStore)
 const baseFileUrl = useRuntimeConfig().public.baseFileUrl
+const { locale } = useI18n()
 
 const { formatEnumValue, isEnumColumn } = useEnums()
 
 const emit = defineEmits<{
+    view: [row: T]
     edit: [row: T]
     delete: [row: T]
 }>()
 
 const rowIndex = (index: number) => (currentPage.value - 1) * limit.value + index + 1
 
+const handleView = (row: T) => emit('view', row)
 const handleEdit = (row: T) => emit('edit', row)
 const handleDelete = (row: T) => emit('delete', row)
+
+const getLocalizedValue = (row: T, key: string) => {
+    if (row[key] !== undefined && row[key] !== null) {
+        return row[key]
+    }
+
+    const currentLang = locale.value.charAt(0).toUpperCase() + locale.value.slice(1)
+    const localizedKey = `${key}${currentLang}`
+    const englishKey = `${key}En`
+
+    if (row[localizedKey] !== undefined && row[localizedKey] !== null && row[localizedKey] !== '') {
+        return row[localizedKey]
+    }
+
+    if (row[englishKey] !== undefined && row[englishKey] !== null && row[englishKey] !== '') {
+        return row[englishKey]
+    }
+
+    return row[key] ?? '-'
+}
 </script>
 
 <template>
     <div
         class="relative shadow-sm border border-gray-200/60 rounded-xl w-full min-w-0 max-w-full overflow-x-auto"
     >
-        <table class="divide-y divide-gray-200 min-w-full text-sm text-left">
+        <table class="divide-y divide-gray-200 min-w-full text-sm text-left table-fixed">
             <thead
                 class="top-0 sticky bg-gray-50 font-medium text-[10px] text-gray-700 uppercase tracking-wider"
             >
                 <tr>
-                    <th class="px-4 py-3 w-10"></th>
+                    <th class="px-4 py-3 w-16"></th>
                     <th
                         v-for="column in columns"
                         :key="column.key"
@@ -45,7 +68,7 @@ const handleDelete = (row: T) => emit('delete', row)
                     >
                         {{ column.label }}
                     </th>
-                    <th class="px-4 py-3 w-28 text-center"></th>
+                    <th class="px-4 py-3 w-36 text-center"></th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-100 text-gray-900">
@@ -109,18 +132,28 @@ const handleDelete = (row: T) => emit('delete', row)
                     >
                         <td class="px-4 py-3 text-gray-500">{{ rowIndex(index) }}</td>
 
-                        <td v-for="column in columns" :key="column.key" class="px-4 py-3">
+                        <td
+                            v-for="column in columns"
+                            :key="column.key"
+                            class="px-4 py-3 align-middle"
+                        >
                             <!-- Handle Avatar / Image columns -->
-                            <template v-if="column.key === 'avatar' || column.key === 'image'">
+                            <template
+                                v-if="
+                                    column.key === 'avatar' ||
+                                    column.key === 'authorImage' ||
+                                    column.key === 'image'
+                                "
+                            >
                                 <NuxtImg
                                     v-if="row[column.key]"
                                     :src="`${baseFileUrl}/${row[column.key]}`"
-                                    :alt="`Avatar ${index}`"
-                                    class="border border-gray-200 rounded-full w-10 h-10 object-cover"
+                                    :alt="`Image ${index}`"
+                                    class="border border-gray-200 rounded-[12px] w-16 min-w-16 h-16 object-cover"
                                 />
                                 <div
                                     v-else
-                                    class="flex justify-center items-center bg-gray-100 rounded-full w-10 h-10 text-gray-400 text-xs"
+                                    class="flex justify-center items-center bg-gray-100 rounded-[8px] w-16 min-w-16 h-16 text-gray-400 text-xs"
                                 >
                                     -
                                 </div>
@@ -145,28 +178,46 @@ const handleDelete = (row: T) => emit('delete', row)
                                 </span>
                             </template>
 
-                            <!-- Default text handler using centralized enum formatting -->
+                            <!-- Default text handler with localization & fallback support -->
                             <template v-else>
-                                {{
-                                    isEnumColumn(column.key, row[column.key])
-                                        ? formatEnumValue(column.key, row[column.key])
-                                        : row[column.key]
-                                }}
+                                <div
+                                    class="max-w-xs md:max-w-sm truncate"
+                                    :title="getLocalizedValue(row, column.key)"
+                                >
+                                    {{
+                                        (isEnumColumn(
+                                            column.key,
+                                            getLocalizedValue(row, column.key)
+                                        )
+                                            ? formatEnumValue(
+                                                  column.key,
+                                                  getLocalizedValue(row, column.key)
+                                              )
+                                            : getLocalizedValue(row, column.key)) ?? '-'
+                                    }}
+                                </div>
                             </template>
                         </td>
 
-                        <td class="px-4 py-3 text-center">
+                        <td class="px-4 py-3 text-center align-middle">
                             <div class="flex justify-center items-center gap-2">
                                 <button
+                                    @click="handleView(row)"
+                                    class="hover:bg-gray-100 p-1 rounded-md text-blue-600 transition cursor-pointer"
+                                    title="View"
+                                >
+                                    <Icon name="eye" :size="16" />
+                                </button>
+                                <button
                                     @click="handleEdit(row)"
-                                    class="hover:bg-blue-50 p-2 rounded-md text-blue-600 transition cursor-pointer"
+                                    class="hover:bg-blue-50 p-1 rounded-md text-orange-400 transition cursor-pointer"
                                     title="Edit"
                                 >
                                     <Icon name="edit" />
                                 </button>
                                 <button
                                     @click="handleDelete(row)"
-                                    class="hover:bg-red-50 p-2 rounded-md text-red-600 transition cursor-pointer"
+                                    class="hover:bg-red-50 p-1 rounded-md text-red-600 transition cursor-pointer"
                                     title="Delete"
                                 >
                                     <Icon name="delete" />

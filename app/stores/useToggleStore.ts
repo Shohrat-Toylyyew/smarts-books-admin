@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 
 export const TOGGLE_KEYS = {
     toggleModalAdd: 'toggle-modal-add',
+    toggleModalView: 'toggle-modal-view',
     toggleModalConfirm: 'toggle-modal-delete',
     toggleModalLogOut: 'toggle-modal-log-out',
     toggleModalAccept: 'toggle-modal-accept'

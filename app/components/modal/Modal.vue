@@ -7,18 +7,23 @@ withDefaults(
         title: string
         loading?: boolean
         saveText?: string
-        cancelText?: string
+        editText?: string
+        closeText?: string
+        variant?: 'view' | 'edit'
     }>(),
     {
         loading: false,
+        editText: 'Edit',
         saveText: 'Save',
-        cancelText: 'Cancel'
+        closeText: 'Close',
+        variant: 'edit'
     }
 )
 
 const emit = defineEmits<{
     (e: 'close'): void
     (e: 'save'): void
+    (e: 'edit'): void
 }>()
 </script>
 
@@ -30,7 +35,7 @@ const emit = defineEmits<{
                 class="z-50 fixed inset-0 flex justify-center items-center bg-black/50 p-4"
             >
                 <div
-                    class="flex flex-col bg-white shadow-xl rounded-lg w-full max-w-lg max-h-[90vh] overflow-hidden"
+                    class="flex flex-col bg-white shadow-xl rounded-lg w-full max-w-150 max-h-[90vh] overflow-hidden"
                 >
                     <!-- Top Header -->
                     <div
@@ -70,17 +75,27 @@ const emit = defineEmits<{
                         <Button
                             type="button"
                             variant="default"
-                            :title="cancelText"
+                            :title="closeText"
                             :loading="loading"
                             @click="emit('close')"
                         />
 
                         <Button
+                            v-if="variant === 'edit'"
                             type="button"
                             variant="primary-blue"
                             :title="saveText"
                             :loading="loading"
                             @click="emit('save')"
+                        />
+
+                        <Button
+                            v-if="variant === 'view'"
+                            type="button"
+                            variant="primary-blue"
+                            :title="editText"
+                            :loading="loading"
+                            @click="emit('edit')"
                         />
                     </div>
                 </div>
