@@ -30,6 +30,12 @@ export interface GenresResponse {
     data: GenresListData
 }
 
+export interface GenreByIdResponse {
+    status: string
+    message: string
+    data: GenreItem
+}
+
 export interface CreateMultipleGenresPayload {
     genres: GenrePayload[]
 }

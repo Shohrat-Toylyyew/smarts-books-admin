@@ -1,17 +1,19 @@
 <script lang="ts" setup>
 import { useForm, useFieldArray } from 'vee-validate'
-import { toTypedSchema } from '@vee-validate/zod'
-import * as z from 'zod'
-import InputField from '~/UI/InputField.vue'
 import type {
     GenreItem,
     GenresResponse,
+    GenreByIdResponse,
     CreateMultipleGenresPayload,
     GenrePayload,
     GenresQuery
 } from '~/types/Genre'
-import Icon from '~/UI/icon/Icon.vue'
-import Modal from '~/components/modal/Modal.vue'
+import ModalEdit from '~/components/modal/genres/ModalEdit.vue'
+import ModalConfirmDelete from '~/components/modal/common/ModalConfirmDelete.vue'
+import ModalView from '~/components/modal/genres/ModalView.vue'
+import { useGenreSchema } from '~/composables/schema/useGenreSchema'
+import { useGenreColumns } from '~/composables/columns/useGenreColumns'
+import { Page } from '~/types/enums/Page'
 
 definePageMeta({
     page: 'Genres'
@@ -27,9 +29,12 @@ const toast = useToast()
 const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
 const { performWithLoading, isLoading, LOADING_KEYS } = usePerformWithLoading()
+const { genreSchema } = useGenreSchema()
+const { genreColumns } = useGenreColumns()
 
 // --- State ---
-const genres = ref<GenreItem[]>([])
+const genresList = ref<GenreItem[]>([])
+const genre = ref<GenreItem | null>(null)
 const editingGenreId = ref<number | null>(null)
 const deletingGenre = ref<GenreItem | null>(null)
 
@@ -49,15 +54,8 @@ createButtonAction.value = () => handleOpenCreateModal()
 // ---------------------------------
 
 onMounted(() => {
-    paginationStore.setPageKey('genres')
+    paginationStore.setPageKey(Page.GENRE)
 })
-
-const genreColumns = ref<Column[]>([
-    { key: 'nameEn', label: 'Name' },
-    { key: 'nameRu', label: 'Name Ru' },
-    { key: 'nameTr', label: 'Name Tr' },
-    { key: 'nameTk', label: 'Name Tk' }
-])
 
 // --- Data Fetching ---
 const fetchGenres = async () => {
@@ -75,9 +73,31 @@ const fetchGenres = async () => {
             query: queryParams
         })
 
-        genres.value = response.data.genres
+        genresList.value = response.data.genres
         totalItems.value = response.data.totalCount
     })
+}
+
+const fetchGenreById = async (id: number): Promise<GenreItem | null> => {
+    try {
+        const response = await $fetch<GenreByIdResponse>(
+            `${baseUrl}/admin/genres/get-genre-by-id/${id}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token.value}`
+                }
+            }
+        )
+        genre.value = response.data
+        return response.data
+    } catch (error: any) {
+        toast.add({
+            title: 'Error',
+            description: error.data?.message || 'Failed to fetch genre details',
+            color: 'error'
+        })
+        return null
+    }
 }
 
 // --- Lifecycle & Watchers ---
@@ -92,24 +112,17 @@ watch(search, () => {
 
 fetchGenres()
 
-// --- Validation Schema ---
-const singleGenreSchema = {
-    nameEn: z.string().min(1, 'Name En is required'),
-    nameRu: z.string().min(1, 'Name Ru is required'),
-    nameTr: z.string().min(1, 'Name Tr is required'),
-    nameTk: z.string().min(1, 'Name Tk is required')
+const initialValues: GenrePayload = {
+    nameEn: '',
+    nameRu: '',
+    nameTr: '',
+    nameTk: ''
 }
-
-const genreSchema = toTypedSchema(
-    z.object({
-        genres: z.array(z.object(singleGenreSchema)).min(1, 'At least one genre is required')
-    })
-)
 
 const { handleSubmit, isSubmitting, resetForm } = useForm({
     validationSchema: genreSchema,
     initialValues: {
-        genres: [{ nameEn: '', nameRu: '', nameTr: '', nameTk: '' }]
+        genres: [initialValues]
     }
 })
 
@@ -118,39 +131,80 @@ const { fields, push, remove } = useFieldArray('genres')
 // --- Modal & Action Handlers ---
 const handleOpenCreateModal = () => {
     editingGenreId.value = null
+    genre.value = null
     resetForm({
         values: {
-            genres: [{ nameEn: '', nameRu: '', nameTr: '', nameTk: '' }]
+            genres: [initialValues]
         }
     })
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
 }
 
-const handleEditClick = (genre: GenreItem) => {
-    editingGenreId.value = genre.id
+const handleViewClick = async (genreItem: GenreItem) => {
+    const fetchedGenre = await fetchGenreById(genreItem.id)
+    if (!fetchedGenre) return
+    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalView)
+}
+
+const handleViewModalClose = () => {
+    genre.value = null
+    toggleStore.handleClose(TOGGLE_KEYS.toggleModalView)
+}
+
+const handleSwitchToEditFromView = async () => {
+    if (!genre.value) return
+    const fetchedGenre = genre.value
+    handleViewModalClose()
+
+    editingGenreId.value = fetchedGenre.id
+
     resetForm({
         values: {
             genres: [
                 {
-                    nameEn: genre.nameEn,
-                    nameRu: genre.nameRu,
-                    nameTr: genre.nameTr,
-                    nameTk: genre.nameTk
+                    nameEn: fetchedGenre.nameEn,
+                    nameRu: fetchedGenre.nameRu,
+                    nameTr: fetchedGenre.nameTr,
+                    nameTk: fetchedGenre.nameTk
                 }
             ]
         }
     })
+
+    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
+}
+
+const handleEditClick = async (genreItem: GenreItem) => {
+    const fetchedGenre = await fetchGenreById(genreItem.id)
+    if (!fetchedGenre) return
+
+    editingGenreId.value = fetchedGenre.id
+
+    resetForm({
+        values: {
+            genres: [
+                {
+                    nameEn: fetchedGenre.nameEn,
+                    nameRu: fetchedGenre.nameRu,
+                    nameTr: fetchedGenre.nameTr,
+                    nameTk: fetchedGenre.nameTk
+                }
+            ]
+        }
+    })
+
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
 }
 
 const handleModalClose = () => {
     editingGenreId.value = null
+    genre.value = null
     resetForm()
     toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)
 }
 
-const handleDeleteClick = (genre: GenreItem) => {
-    deletingGenre.value = genre
+const handleDeleteClick = (genreItem: GenreItem) => {
+    deletingGenre.value = genreItem
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalConfirm)
 }
 
@@ -163,12 +217,8 @@ const handleDeleteModalClose = () => {
 const handleSave = handleSubmit(async (values) => {
     try {
         if (isEditing.value && editingGenreId.value !== null) {
-            const payload: GenrePayload = values.genres[0] ?? {
-                nameEn: '',
-                nameRu: '',
-                nameTr: '',
-                nameTk: ''
-            }
+            const payload: GenrePayload = values.genres[0] ?? initialValues
+
             await $fetch(`${baseUrl}/admin/genres/update-genre/${editingGenreId.value}`, {
                 method: 'PATCH',
                 headers: {
@@ -230,7 +280,9 @@ const confirmDelete = async () => {
                 }
             })
 
-            genres.value = genres.value?.filter((item) => item.id !== deletingGenre.value?.id)
+            genresList.value = genresList.value?.filter(
+                (item) => item.id !== deletingGenre.value?.id
+            )
             totalItems.value -= 1
 
             toast.add({
@@ -254,108 +306,44 @@ const confirmDelete = async () => {
 <template>
     <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
         <DataTable
-            :data="genres"
+            :data="genresList"
             :columns="genreColumns"
             :loading="isLoading(LOADING_KEYS.isLoadData)"
             emptyMessage="No genres found"
+            @view="handleViewClick"
             @edit="handleEditClick"
             @delete="handleDeleteClick"
         />
 
+        <!-- View Modal -->
+        <ModalView
+            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalView)"
+            :genre="genre"
+            @close="handleViewModalClose"
+            @edit="handleSwitchToEditFromView"
+        />
+
         <!-- Add/Edit Modal -->
-        <Modal
+        <ModalEdit
             :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
-            :title="isEditing ? 'Edit Genre' : 'Create Multiple Genres'"
-            :loading="isSubmitting"
+            :isEditing="isEditing"
+            :isSubmitting="isSubmitting"
+            :fields="fields"
+            :initialValues="initialValues"
             @save="handleSave"
             @close="handleModalClose"
-        >
-            <form @submit.prevent="handleSave" class="space-y-6">
-                <div class="space-y-4 pr-1 max-h-[60vh] overflow-y-auto">
-                    <div
-                        v-for="(field, index) in fields"
-                        :key="field.key"
-                        class="relative bg-gray-50 p-4 border border-gray-200 rounded-lg transition-all"
-                    >
-                        <div class="flex justify-between items-center mb-3">
-                            <span
-                                class="font-medium text-gray-700 text-xs uppercase tracking-wider"
-                            >
-                                Genre #{{ index + 1 }}
-                            </span>
-                            <button
-                                v-if="!isEditing && fields.length > 1"
-                                type="button"
-                                class="flex items-center gap-1 font-semibold text-red-500 hover:text-red-700 text-xs transition-colors cursor-pointer"
-                                @click="remove(index)"
-                            >
-                                <Icon name="delete" />
-                                Remove
-                            </button>
-                        </div>
-
-                        <div class="gap-3 grid grid-cols-1 md:grid-cols-2">
-                            <InputField
-                                :id="`genres[${index}].nameEn`"
-                                :name="`genres[${index}].nameEn`"
-                                placeholder="Enter name in English"
-                                label="Name (En)"
-                            />
-
-                            <InputField
-                                :id="`genres[${index}].nameRu`"
-                                :name="`genres[${index}].nameRu`"
-                                placeholder="Enter name in Russian"
-                                label="Name (Ru)"
-                            />
-
-                            <InputField
-                                :id="`genres[${index}].nameTr`"
-                                :name="`genres[${index}].nameTr`"
-                                placeholder="Enter name in Turkish"
-                                label="Name (Tr)"
-                            />
-
-                            <InputField
-                                :id="`genres[${index}].nameTk`"
-                                :name="`genres[${index}].nameTk`"
-                                placeholder="Enter name in Turkmen"
-                                label="Name (Tk)"
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Add Row Button (Hidden during single edit mode) -->
-                <div v-if="!isEditing" class="pt-2">
-                    <button
-                        type="button"
-                        class="flex justify-center items-center gap-2 bg-blue-50/50 py-2.5 border-2 border-blue-300 hover:border-blue-500 border-dashed rounded-lg w-full font-medium text-blue-600 hover:text-blue-700 text-sm transition-colors cursor-pointer"
-                        @click="push({ nameEn: '', nameRu: '', nameTr: '', nameTk: '' })"
-                    >
-                        <Icon name="plus" />
-                        Add Another Genre
-                    </button>
-                </div>
-            </form>
-        </Modal>
+            @push="push"
+            @remove="remove"
+        />
 
         <!-- Delete Confirmation Modal -->
-        <Modal
+        <ModalConfirmDelete
             :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
-            title="Are you sure you want to delete?"
             :loading="isLoading(LOADING_KEYS.isConfirm)"
-            saveText="Delete"
-            cancelText="Cancel"
+            :name="deletingGenre?.nameEn"
+            :page="Page.GENRE"
             @save="confirmDelete"
             @close="handleDeleteModalClose"
-        >
-            <p class="text-gray-600 text-sm">
-                This action cannot be undone. This will permanently delete genre
-                <span class="font-semibold text-gray-900">
-                    {{ deletingGenre?.nameEn }} </span
-                >.
-            </p>
-        </Modal>
+        />
     </div>
 </template>

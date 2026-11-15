@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import { Page } from '~/types/enums/Page'
+
 definePageMeta({
     page: 'Files',
     validate(route) {
@@ -20,7 +22,7 @@ const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
 const route = useRoute()
 
 onMounted(() => {
-    paginationStore.setPageKey(`files_${route.params.fileStatus}`)
+    paginationStore.setPageKey(`${Page.FILE}_${route.params.fileStatus}`)
 })
 
 const files = ref<FileItem[]>()

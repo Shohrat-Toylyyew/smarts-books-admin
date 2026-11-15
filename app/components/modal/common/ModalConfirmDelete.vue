@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import Modal from '~/components/modal/Modal.vue'
+import type { Page } from '~/types/enums/Page'
 
 defineProps<{
     isOpen: boolean
     loading: boolean
-    authorName?: string
+    name?: string
+    page: Page
 }>()
 
 const emit = defineEmits<{
@@ -24,8 +26,8 @@ const emit = defineEmits<{
         @close="emit('close')"
     >
         <p class="text-gray-600 text-sm">
-            This action cannot be undone. This will permanently delete author
-            <span class="font-semibold text-gray-900"> {{ authorName }} </span>.
+            This action cannot be undone. This will permanently delete {{ page }}
+            <span class="font-semibold text-gray-900"> {{ name }} </span>.
         </p>
     </Modal>
 </template>

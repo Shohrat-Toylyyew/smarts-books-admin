@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import { Page } from '~/types/enums/Page'
+
 definePageMeta({
     page: 'Users'
 })
@@ -14,7 +16,7 @@ const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
 
 onMounted(() => {
-    paginationStore.setPageKey('users')
+    paginationStore.setPageKey(Page.USER)
 })
 
 const users = ref<UserItem[]>()

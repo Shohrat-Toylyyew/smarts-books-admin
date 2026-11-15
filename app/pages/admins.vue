@@ -9,6 +9,7 @@ import Modal from '~/components/modal/Modal.vue'
 import type { AdminItem, AdminsResponse, AdminsQuery, AdminPayload } from '~/types/Admin'
 import { Role } from '~/types/enums/Role'
 import ImageUpload from '~/UI/ImageUpload.vue'
+import { Page } from '~/types/enums/Page'
 
 // --- Page Meta & Head ---
 definePageMeta({ page: 'Admins' })
@@ -117,7 +118,7 @@ const fetchAdmins = async () => {
 
 // --- Lifecycle & Watchers ---
 onMounted(() => {
-    paginationStore.setPageKey('admins')
+    paginationStore.setPageKey(Page.ADMIN)
 })
 
 watch([currentPage, limit], fetchAdmins)

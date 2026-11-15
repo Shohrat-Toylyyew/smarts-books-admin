@@ -1,7 +1,5 @@
 <script lang="ts" setup>
 import { useForm, useFieldArray } from 'vee-validate'
-import { toTypedSchema } from '@vee-validate/zod'
-import * as z from 'zod'
 import type {
     AuthorListItem,
     Author,
@@ -11,10 +9,12 @@ import type {
     AuthorPayload,
     AuthorsQuery
 } from '~/types/Author'
-import Modal from '~/components/modal/Modal.vue'
 import ModalEdit from '~/components/modal/authors/ModalEdit.vue'
 import ModalConfirmDelete from '~/components/modal/common/ModalConfirmDelete.vue'
 import ModalView from '~/components/modal/authors/ModalView.vue'
+import { useAuthorSchema } from '~/composables/schema/useAuthorSchema'
+import { useAuthorColumns } from '~/composables/columns/useAuthorColumns'
+import { Page } from '~/types/enums/Page'
 
 definePageMeta({
     page: 'Authors'
@@ -31,6 +31,8 @@ const toast = useToast()
 const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
 const { performWithLoading, isLoading, LOADING_KEYS } = usePerformWithLoading()
+const { authorSchema } = useAuthorSchema()
+const { authorColumns } = useAuthorColumns()
 
 // --- State ---
 const authorsList = ref<AuthorListItem[]>([])
@@ -54,15 +56,8 @@ createButtonAction.value = () => handleOpenCreateModal()
 // ---------------------------------
 
 onMounted(() => {
-    paginationStore.setPageKey('authors')
+    paginationStore.setPageKey(Page.AUTHOR)
 })
-
-const authorColumns = ref<Column[]>([
-    { key: 'authorImage', label: 'Image' },
-    { key: 'name', label: 'Name' },
-    { key: 'birthYear', label: 'Birth Year' },
-    { key: 'deathYear', label: 'Death Year' }
-])
 
 // --- Data Fetching ---
 const fetchAuthors = async () => {
@@ -118,27 +113,6 @@ watch(search, () => {
 })
 
 fetchAuthors()
-
-// --- Validation Schema ---
-const singleAuthorSchema = {
-    nameEn: z.string().min(1, 'English name is required'),
-    nameRu: z.string().min(1, 'Russian name is required'),
-    nameTr: z.string().min(1, 'Turkish name is required'),
-    nameTk: z.string().min(1, 'Turkmen name is required'),
-    authorImage: z.string().optional().nullable(),
-    aboutAuthorEn: z.string().optional().nullable(),
-    aboutAuthorRu: z.string().optional().nullable(),
-    aboutAuthorTr: z.string().optional().nullable(),
-    aboutAuthorTk: z.string().optional().nullable(),
-    birthYear: z.number({ message: 'Birth year must be a number' }),
-    deathYear: z.number({ message: 'Death year must be a number' }).optional().nullable()
-}
-
-const authorSchema = toTypedSchema(
-    z.object({
-        authors: z.array(z.object(singleAuthorSchema)).min(1, 'At least one author is required')
-    })
-)
 
 const initialValues: AuthorPayload = {
     nameEn: '',
@@ -395,7 +369,8 @@ const confirmDelete = async () => {
         <ModalConfirmDelete
             :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
             :loading="isLoading(LOADING_KEYS.isConfirm)"
-            :authorName="deletingAuthor?.nameEn"
+            :name="deletingAuthor?.nameEn"
+            :page="Page.AUTHOR"
             @save="confirmDelete"
             @close="handleDeleteModalClose"
         />
