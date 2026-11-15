@@ -22,7 +22,7 @@ const selectLocale = (code: typeof locale.value) => {
 </script>
 
 <template>
-    <div class="relative flex justify-between items-center" ref="dropdownRef">
+    <div ref="dropdownRef" class="relative flex justify-between items-center">
         <span class="font-medium text-gray-500 dark:text-gray-400 text-xs">
             {{ $t('language') || 'Language' }}
         </span>
@@ -31,8 +31,8 @@ const selectLocale = (code: typeof locale.value) => {
             <!-- Trigger Button -->
             <button
                 type="button"
-                @click="isOpen = !isOpen"
                 class="flex items-center gap-1.5 bg-gray-50 hover:bg-gray-100 dark:bg-gray-800/50 dark:hover:bg-gray-800 px-2.5 py-1.5 border border-gray-200 dark:border-gray-700 rounded-md font-medium text-gray-700 dark:text-gray-200 text-xs capitalize transition-colors"
+                @click="isOpen = !isOpen"
             >
                 <!-- Globe / Language SVG Icon -->
                 <Icon class="text-gray-500 dark:text-gray-400" :size="14" name="language" />
@@ -58,13 +58,13 @@ const selectLocale = (code: typeof locale.value) => {
                         v-for="l in locales"
                         :key="typeof l === 'object' ? l.code : l"
                         type="button"
-                        @click="selectLocale(typeof l === 'object' ? l.code : l)"
                         class="flex justify-between items-center px-3 py-2 w-full text-xs text-left transition-colors"
                         :class="[
                             locale === (typeof l === 'object' ? l.code : l)
                                 ? 'bg-gray-100 dark:bg-gray-800 font-semibold text-gray-900 dark:text-white'
                                 : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/60'
                         ]"
+                        @click="selectLocale(typeof l === 'object' ? l.code : l)"
                     >
                         <span>{{ typeof l === 'object' ? l.name : l }}</span>
                         <span

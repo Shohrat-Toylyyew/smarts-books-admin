@@ -151,10 +151,6 @@ const removeImage = async () => {
         <!-- Upload Dropzone / Placeholder -->
         <div
             v-if="!previewUrl"
-            @click="triggerFileSelect"
-            @dragover.prevent="dragOver = true"
-            @dragleave.prevent="dragOver = false"
-            @drop.prevent="handleDrop"
             class="flex flex-col justify-center items-center bg-white/50 hover:bg-gray-50 p-6 border-2 border-dashed rounded-lg transition-all cursor-pointer"
             :class="[
                 errorMessage
@@ -164,6 +160,10 @@ const removeImage = async () => {
                       : 'border-gray-300 hover:border-gray-400',
                 isLoading(LOADING_KEYS.isFileUpload) ? 'opacity-50 pointer-events-none' : ''
             ]"
+            @click="triggerFileSelect"
+            @dragover.prevent="dragOver = true"
+            @dragleave.prevent="dragOver = false"
+            @drop.prevent="handleDrop"
         >
             <div
                 v-if="isLoading(LOADING_KEYS.isFileUpload)"
@@ -200,21 +200,21 @@ const removeImage = async () => {
             <div class="flex items-center gap-2">
                 <button
                     type="button"
-                    @click="triggerFileSelect"
                     class="bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-md font-medium text-blue-600 text-xs transition-colors"
                     :disabled="
                         isLoading(LOADING_KEYS.isFileUpload) || isLoading(LOADING_KEYS.isFileDelete)
                     "
+                    @click="triggerFileSelect"
                 >
                     Change
                 </button>
                 <button
                     type="button"
-                    @click="removeImage"
                     class="flex items-center gap-1.5 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-md font-medium text-red-600 text-xs transition-colors"
                     :disabled="
                         isLoading(LOADING_KEYS.isFileUpload) || isLoading(LOADING_KEYS.isFileDelete)
                     "
+                    @click="removeImage"
                 >
                     <span
                         v-if="isLoading(LOADING_KEYS.isFileDelete)"

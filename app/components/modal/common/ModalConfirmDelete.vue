@@ -17,11 +17,11 @@ const emit = defineEmits<{
 
 <template>
     <Modal
-        :isOpen="isOpen"
+        :is-open="isOpen"
         title="Are you sure you want to delete?"
         :loading="loading"
-        saveText="Delete"
-        cancelText="Cancel"
+        save-text="Delete"
+        cancel-text="Cancel"
         @save="emit('save')"
         @close="emit('close')"
     >

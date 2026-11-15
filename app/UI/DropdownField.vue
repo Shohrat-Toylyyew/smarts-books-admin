@@ -43,14 +43,14 @@ const styles = computed(() => {
             <select
                 :id="id"
                 v-model="value"
-                @focus="handleFocus"
-                @blur="handleBlur"
                 class="bg-white/50 px-3 py-2 pr-10 border rounded-md outline-blue-700 w-full appearance-none cursor-pointer"
                 :class="
                     errorMessage ? 'border-red-500' : value ? 'border-blue-500' : 'border-gray-300'
                 "
+                @focus="handleFocus"
+                @blur="handleBlur"
             >
-                <option value="" disabled selected v-if="placeholder" class="text-gray-400">
+                <option v-if="placeholder" value="" disabled selected class="text-gray-400">
                     {{ placeholder }}
                 </option>
 

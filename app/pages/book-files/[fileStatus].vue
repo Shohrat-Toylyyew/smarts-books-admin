@@ -86,11 +86,11 @@ fetchFiles()
             :data="files"
             :columns="fileColumns"
             :loading="loading"
-            emptyMessage="No files found"
+            empty-message="No files found"
         />
 
         <Modal
-            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
             title="Files"
             @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
         ></Modal>

@@ -23,10 +23,10 @@ const styles = computed(() => {
             <input
                 :id="id"
                 v-model="value"
-                @blur="handleBlur"
                 type="checkbox"
                 class="border-gray-300 rounded outline-blue-700 focus:ring-blue-500 w-4 h-4 text-blue-700"
                 :class="errorMessage ? 'border-red-500' : 'border-gray-300'"
+                @blur="handleBlur"
             />
             <label
                 v-if="label"

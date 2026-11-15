@@ -202,23 +202,23 @@ const getLocalizedValue = (row: T, key: string) => {
                         <td class="px-4 py-3 text-center align-middle">
                             <div class="flex justify-center items-center gap-2">
                                 <button
-                                    @click="handleView(row)"
                                     class="hover:bg-gray-100 p-1 rounded-md text-blue-600 transition cursor-pointer"
                                     title="View"
+                                    @click="handleView(row)"
                                 >
                                     <Icon name="eye" :size="16" />
                                 </button>
                                 <button
-                                    @click="handleEdit(row)"
                                     class="hover:bg-blue-50 p-1 rounded-md text-orange-400 transition cursor-pointer"
                                     title="Edit"
+                                    @click="handleEdit(row)"
                                 >
                                     <Icon name="edit" />
                                 </button>
                                 <button
-                                    @click="handleDelete(row)"
                                     class="hover:bg-red-50 p-1 rounded-md text-red-600 transition cursor-pointer"
                                     title="Delete"
+                                    @click="handleDelete(row)"
                                 >
                                     <Icon name="delete" />
                                 </button>

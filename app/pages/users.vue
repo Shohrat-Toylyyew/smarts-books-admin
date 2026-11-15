@@ -87,11 +87,11 @@ fetchUsers()
             :data="users"
             :columns="userColumns"
             :loading="loading"
-            emptyMessage="No users found"
+            empty-message="No users found"
         />
 
         <Modal
-            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
             title="Users"
             @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
         ></Modal>

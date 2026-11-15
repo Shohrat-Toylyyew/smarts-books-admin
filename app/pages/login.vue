@@ -76,8 +76,8 @@ const handleLogin = handleSubmit(async (values) => {
 <template>
     <div class="flex justify-center items-center h-screen">
         <form
-            @submit="handleLogin"
             class="flex flex-col justify-center items-center gap-5 bg-white/40 shadow-blue-200/50 shadow-xl backdrop-blur-lg p-10 border border-white/60 rounded-2xl w-100"
+            @submit="handleLogin"
         >
             <AppLogo :size="100" />
 

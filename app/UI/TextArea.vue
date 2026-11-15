@@ -37,7 +37,6 @@ const characterCount = computed(() => {
             <textarea
                 :id="id"
                 v-model="value"
-                @blur="handleBlur"
                 :placeholder="placeholder"
                 :rows="rows || 3"
                 :maxlength="maxlength"
@@ -45,6 +44,7 @@ const characterCount = computed(() => {
                 :class="
                     errorMessage ? 'border-red-500' : value ? 'border-blue-500' : 'border-gray-300'
                 "
+                @blur="handleBlur"
             />
         </div>
 

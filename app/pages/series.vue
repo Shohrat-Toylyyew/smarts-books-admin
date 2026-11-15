@@ -78,11 +78,11 @@ fetchSeries()
             :data="series"
             :columns="seriesColumns"
             :loading="loading"
-            emptyMessage="No series found"
+            empty-message="No series found"
         />
 
         <Modal
-            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
             title="Series"
             @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
         ></Modal>

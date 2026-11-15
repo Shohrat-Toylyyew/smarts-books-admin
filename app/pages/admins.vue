@@ -7,7 +7,7 @@ import CheckboxField from '~/UI/CheckboxField.vue'
 import DropdownField from '~/UI/DropdownField.vue'
 import Modal from '~/components/modal/Modal.vue'
 import type { AdminItem, AdminsResponse, AdminsQuery, AdminPayload } from '~/types/Admin'
-import { Role } from '~/types/enums/Role'
+import type { Role } from '~/types/enums/Role'
 import ImageUpload from '~/UI/ImageUpload.vue'
 import { Page } from '~/types/enums/Page'
 
@@ -246,20 +246,20 @@ const confirmDelete = async () => {
             :data="admins"
             :columns="adminColumns"
             :loading="isLoading(LOADING_KEYS.isLoadData)"
-            emptyMessage="No admins found"
+            empty-message="No admins found"
             @edit="handleEditClick"
             @delete="handleDeleteClick"
         />
 
         <!-- Add/Edit Modal -->
         <Modal
-            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
             :title="isEditing ? 'Edit Admin' : 'Create Admin'"
             :loading="isSubmitting"
             @save="handleSave"
             @close="handleModalClose"
         >
-            <form @submit.prevent="handleSave" class="space-y-3">
+            <form class="space-y-3" @submit.prevent="handleSave">
                 <InputField
                     id="username"
                     name="username"
@@ -300,11 +300,11 @@ const confirmDelete = async () => {
 
         <!-- Delete Confirmation Modal -->
         <Modal
-            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
             title="Are you sure you want to delete?"
             :loading="isLoading(LOADING_KEYS.isConfirm)"
-            saveText="Delete"
-            cancelText="Cancel"
+            save-text="Delete"
+            cancel-text="Cancel"
             @save="confirmDelete"
             @close="handleDeleteModalClose"
         >

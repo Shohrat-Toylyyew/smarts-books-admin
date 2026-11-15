@@ -40,20 +40,20 @@ const styles = computed(() => {
             <input
                 :id="id"
                 v-model="value"
-                @blur="handleBlur"
                 :type="inputType"
                 :placeholder="placeholder"
                 class="bg-white/50 px-3 py-2 pr-10 border rounded-md outline-blue-700 w-full"
                 :class="
                     errorMessage ? 'border-red-500' : value ? 'border-blue-500' : 'border-gray-300'
                 "
+                @blur="handleBlur"
             />
 
             <button
                 v-if="type === 'password'"
                 type="button"
-                @click="togglePasswordVisibility"
                 class="right-3 absolute flex items-center focus:outline-none text-gray-500 hover:text-gray-700"
+                @click="togglePasswordVisibility"
             >
                 <Icon :name="showPassword ? 'eyeOff' : 'eye'" :size="18" />
             </button>

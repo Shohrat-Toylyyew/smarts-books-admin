@@ -83,11 +83,11 @@ fetchBooks()
             :data="books"
             :columns="bookColumns"
             :loading="loading"
-            emptyMessage="No books found"
+            empty-message="No books found"
         />
 
         <Modal
-            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
             title="Admins"
             @close="toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)"
         ></Modal>

@@ -45,8 +45,8 @@ onUnmounted(() => {
 <template>
     <div ref="dropdownRef" class="inline-block relative select-none">
         <div
-            @click="toggleDropdown"
             class="flex justify-center items-center bg-blue-400 rounded-full w-10 h-10 overflow-hidden cursor-pointer"
+            @click="toggleDropdown"
         >
             <NuxtImg
                 v-if="profile?.avatar"
@@ -81,8 +81,8 @@ onUnmounted(() => {
                 </div>
 
                 <button
-                    @click="openLogoutModal"
                     class="hover:bg-gray-100 px-4 py-2 w-full text-red-600 text-left cursor-pointer"
+                    @click="openLogoutModal"
                 >
                     Sign out
                 </button>

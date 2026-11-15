@@ -337,7 +337,7 @@ const confirmDelete = async () => {
             :data="authorsList"
             :columns="authorColumns"
             :loading="isLoading(LOADING_KEYS.isLoadData)"
-            emptyMessage="No authors found"
+            empty-message="No authors found"
             @view="handleViewClick"
             @edit="handleEditClick"
             @delete="handleDeleteClick"
@@ -345,20 +345,20 @@ const confirmDelete = async () => {
 
         <!-- View Modal -->
         <ModalView
-            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalView)"
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalView)"
             :author="author"
-            :baseFileUrl="baseFileUrl"
+            :base-file-url="baseFileUrl"
             @close="handleViewModalClose"
             @edit="handleSwitchToEditFromView"
         />
 
         <!-- Add/Edit Modal -->
         <ModalEdit
-            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
-            :isEditing="isEditing"
-            :isSubmitting="isSubmitting"
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+            :is-editing="isEditing"
+            :is-submitting="isSubmitting"
             :fields="fields"
-            :initialValues="initialValues"
+            :initial-values="initialValues"
             @save="handleSave"
             @close="handleModalClose"
             @push="push"
@@ -367,7 +367,7 @@ const confirmDelete = async () => {
 
         <!-- Delete Confirmation Modal -->
         <ModalConfirmDelete
-            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
             :loading="isLoading(LOADING_KEYS.isConfirm)"
             :name="deletingAuthor?.nameEn"
             :page="Page.AUTHOR"

@@ -309,7 +309,7 @@ const confirmDelete = async () => {
             :data="genresList"
             :columns="genreColumns"
             :loading="isLoading(LOADING_KEYS.isLoadData)"
-            emptyMessage="No genres found"
+            empty-message="No genres found"
             @view="handleViewClick"
             @edit="handleEditClick"
             @delete="handleDeleteClick"
@@ -317,7 +317,7 @@ const confirmDelete = async () => {
 
         <!-- View Modal -->
         <ModalView
-            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalView)"
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalView)"
             :genre="genre"
             @close="handleViewModalClose"
             @edit="handleSwitchToEditFromView"
@@ -325,11 +325,11 @@ const confirmDelete = async () => {
 
         <!-- Add/Edit Modal -->
         <ModalEdit
-            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
-            :isEditing="isEditing"
-            :isSubmitting="isSubmitting"
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+            :is-editing="isEditing"
+            :is-submitting="isSubmitting"
             :fields="fields"
-            :initialValues="initialValues"
+            :initial-values="initialValues"
             @save="handleSave"
             @close="handleModalClose"
             @push="push"
@@ -338,7 +338,7 @@ const confirmDelete = async () => {
 
         <!-- Delete Confirmation Modal -->
         <ModalConfirmDelete
-            :isOpen="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
             :loading="isLoading(LOADING_KEYS.isConfirm)"
             :name="deletingGenre?.nameEn"
             :page="Page.GENRE"

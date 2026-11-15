@@ -15,9 +15,9 @@ const emit = defineEmits<{
 
 <template>
     <Modal
-        :isOpen="isOpen"
+        :is-open="isOpen"
         title="Genre Details"
-        editText="Edit Genre"
+        edit-text="Edit Genre"
         variant="view"
         :loading="loading"
         @close="emit('close')"

@@ -46,9 +46,9 @@ const clearSearch = () => {
         <!-- Reusing InputField with custom classes for left/right icon padding -->
         <div class="w-full">
             <input
+                :id="id"
                 v-model="searchQuery"
                 type="text"
-                :id="id"
                 :name="name"
                 :placeholder="placeholder"
                 class="bg-gray-50 focus:bg-white py-2 pr-8 pl-9 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 w-full text-sm transition-colors"

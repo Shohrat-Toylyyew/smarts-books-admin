@@ -23,13 +23,13 @@ const emit = defineEmits<{
 
 <template>
     <Modal
-        :isOpen="isOpen"
+        :is-open="isOpen"
         :title="isEditing ? 'Edit Author' : 'Create Multiple Authors'"
         :loading="isSubmitting"
         @save="emit('save')"
         @close="emit('close')"
     >
-        <form @submit.prevent="emit('save')" class="space-y-6">
+        <form class="space-y-6" @submit.prevent="emit('save')">
             <div class="space-y-4 pr-1 max-h-[60vh] overflow-y-auto">
                 <div
                     v-for="(field, index) in fields"
