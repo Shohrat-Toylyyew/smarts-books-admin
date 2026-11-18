@@ -81,10 +81,11 @@ const uploadFile = async (file: File) => {
                     color: 'success'
                 })
             }
-        } catch (error: any) {
+        } catch (error: unknown) {
+            const err = error as { data?: { message?: string } }
             toast.add({
                 title: 'Error',
-                description: error.data?.message || 'Failed to upload image',
+                description: err.data?.message || 'Failed to upload image',
                 color: 'error'
             })
         } finally {
@@ -120,10 +121,11 @@ const removeImage = async () => {
                 description: 'Image deleted successfully',
                 color: 'success'
             })
-        } catch (error: any) {
+        } catch (error: unknown) {
+            const err = error as { data?: { message?: string } }
             toast.add({
                 title: 'Error',
-                description: error.data?.message || 'Failed to delete image from storage',
+                description: err.data?.message || 'Failed to delete image from storage',
                 color: 'error'
             })
         } finally {

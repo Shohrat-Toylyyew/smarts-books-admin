@@ -4,21 +4,37 @@ export interface BooksQuery {
     search?: string
 }
 
+export interface BookPayload {
+    nameEn: string
+    nameRu: string
+    nameTr: string
+    nameTk: string
+    coverImage?: string | null
+    aboutBookEn?: string | null
+    aboutBookRu?: string | null
+    aboutBookTr?: string | null
+    aboutBookTk?: string | null
+    publishYear: number
+    serieId: string
+    authorId: string
+    genreIds: number[]
+}
+
 export interface BookItem {
     id: string
     nameEn: string
     nameRu: string
     nameTr: string
     nameTk: string
-    coverImage: string
-    aboutBookEn: string
-    aboutBookRu: string
-    aboutBookTr: string
-    aboutBookTk: string
+    coverImage: string | null
+    aboutBookEn: string | null
+    aboutBookRu: string | null
+    aboutBookTr: string | null
+    aboutBookTk: string | null
     publishYear: number
     serieId: string
     authorId: string
-    genreId: number
+    genreIds: number[]
     createdAt: string
     updatedAt: string
 }
@@ -32,4 +48,14 @@ export interface BooksResponse {
     status: string
     message: string
     data: BooksListData
+}
+
+export interface BookByIdResponse {
+    status: string
+    message: string
+    data: BookItem
+}
+
+export interface CreateMultipleBooksPayload {
+    books: BookPayload[]
 }

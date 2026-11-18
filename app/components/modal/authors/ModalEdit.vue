@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends Record<string, any>">
 import InputField from '~/UI/InputField.vue'
 import TextArea from '~/UI/TextArea.vue'
 import ImageUpload from '~/UI/ImageUpload.vue'
@@ -9,14 +9,13 @@ defineProps<{
     isOpen: boolean
     isEditing: boolean
     isSubmitting: boolean
-    fields: any[]
-    initialValues: any
+    fields: T[]
+    initialValues: AuthorPayload
 }>()
 
 const emit = defineEmits<{
-    (e: 'close'): void
-    (e: 'save'): void
-    (e: 'push', value: any): void
+    (e: 'close' | 'save'): void
+    (e: 'push', value: AuthorPayload): void
     (e: 'remove', index: number): void
 }>()
 </script>

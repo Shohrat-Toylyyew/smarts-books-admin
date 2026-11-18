@@ -11,9 +11,8 @@ const props = defineProps<{
 const { value, errorMessage, handleBlur } = useField<boolean>(props.name)
 
 const styles = computed(() => {
-    if (props.width) {
-        return { width: `${props.width}px` }
-    }
+    if (!props.width) return
+    return { width: `${props.width}px` }
 })
 </script>
 

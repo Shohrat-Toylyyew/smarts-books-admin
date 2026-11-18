@@ -1,19 +1,15 @@
+// app/pages/genres.vue
 <script lang="ts" setup>
 import { useForm, useFieldArray } from 'vee-validate'
-import type {
-    GenreItem,
-    GenresResponse,
-    GenreByIdResponse,
-    CreateMultipleGenresPayload,
-    GenrePayload,
-    GenresQuery
-} from '~/types/Genre'
+import type { GenreItem, GenrePayload, CreateMultipleGenresPayload } from '~/types/Genre'
 import ModalEdit from '~/components/modal/genres/ModalEdit.vue'
 import ModalConfirmDelete from '~/components/modal/common/ModalConfirmDelete.vue'
 import ModalView from '~/components/modal/genres/ModalView.vue'
 import { useGenreSchema } from '~/composables/schema/useGenreSchema'
 import { useGenreColumns } from '~/composables/columns/useGenreColumns'
 import { Page } from '~/types/enums/Page'
+import DataTable from '~/components/DataTable.vue'
+import { useGenreStore } from '~/stores/data/useGenreStore'
 
 definePageMeta({
     page: 'Genres'
@@ -22,19 +18,18 @@ useHead({
     title: 'Genres - SMARTS Books Admin'
 })
 
-const baseUrl = useRuntimeConfig().public.baseApiUrl
-const token = useCookie('token')
 const toggleStore = useToggleStore()
 const toast = useToast()
 const paginationStore = usePaginationStore()
+const genreStore = useGenreStore()
+
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
-const { performWithLoading, isLoading, LOADING_KEYS } = usePerformWithLoading()
+const { genresList, genre, totalCount } = storeToRefs(genreStore)
+const { isLoading, LOADING_KEYS, performWithLoading } = usePerformWithLoading()
 const { genreSchema } = useGenreSchema()
 const { genreColumns } = useGenreColumns()
 
 // --- State ---
-const genresList = ref<GenreItem[]>([])
-const genre = ref<GenreItem | null>(null)
 const editingGenreId = ref<number | null>(null)
 const deletingGenre = ref<GenreItem | null>(null)
 
@@ -57,43 +52,31 @@ onMounted(() => {
     paginationStore.setPageKey(Page.GENRE)
 })
 
-// --- Data Fetching ---
-const fetchGenres = async () => {
+// --- Data Fetch Wrappers with Loading & Toast States ---
+const loadGenresData = async () => {
     await performWithLoading(LOADING_KEYS.isLoadData, async () => {
-        const queryParams: GenresQuery = {
-            page: currentPage.value,
-            limit: limit.value,
-            ...(search.value ? { search: search.value } : {})
+        try {
+            await genreStore.fetchGenres(currentPage.value, limit.value, search.value)
+            totalItems.value = totalCount.value
+        } catch (error: unknown) {
+            const err = error as { data?: { message?: string } }
+            toast.add({
+                title: 'Error',
+                description: err.data?.message || 'Failed to fetch genres',
+                color: 'error'
+            })
         }
-
-        const response = await $fetch<GenresResponse>(`${baseUrl}/admin/genres/get-all-genres`, {
-            headers: {
-                Authorization: `Bearer ${token.value}`
-            },
-            query: queryParams
-        })
-
-        genresList.value = response.data.genres
-        totalItems.value = response.data.totalCount
     })
 }
 
-const fetchGenreById = async (id: number): Promise<GenreItem | null> => {
+const loadGenreDataById = async (id: number) => {
     try {
-        const response = await $fetch<GenreByIdResponse>(
-            `${baseUrl}/admin/genres/get-genre-by-id/${id}`,
-            {
-                headers: {
-                    Authorization: `Bearer ${token.value}`
-                }
-            }
-        )
-        genre.value = response.data
-        return response.data
-    } catch (error: any) {
+        return await genreStore.fetchGenreById(id)
+    } catch (error: unknown) {
+        const err = error as { data?: { message?: string } }
         toast.add({
             title: 'Error',
-            description: error.data?.message || 'Failed to fetch genre details',
+            description: err.data?.message || 'Failed to fetch genre details',
             color: 'error'
         })
         return null
@@ -101,16 +84,16 @@ const fetchGenreById = async (id: number): Promise<GenreItem | null> => {
 }
 
 // --- Lifecycle & Watchers ---
-watch([currentPage, limit], fetchGenres)
+watch([currentPage, limit], loadGenresData)
 
 let searchTimeout: NodeJS.Timeout | null = null
 watch(search, () => {
     currentPage.value = 1
     if (searchTimeout) clearTimeout(searchTimeout)
-    searchTimeout = setTimeout(fetchGenres, 400)
+    searchTimeout = setTimeout(loadGenresData, 400)
 })
 
-fetchGenres()
+loadGenresData()
 
 const initialValues: GenrePayload = {
     nameEn: '',
@@ -141,7 +124,7 @@ const handleOpenCreateModal = () => {
 }
 
 const handleViewClick = async (genreItem: GenreItem) => {
-    const fetchedGenre = await fetchGenreById(genreItem.id)
+    const fetchedGenre = await loadGenreDataById(genreItem.id)
     if (!fetchedGenre) return
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalView)
 }
@@ -175,7 +158,7 @@ const handleSwitchToEditFromView = async () => {
 }
 
 const handleEditClick = async (genreItem: GenreItem) => {
-    const fetchedGenre = await fetchGenreById(genreItem.id)
+    const fetchedGenre = await loadGenreDataById(genreItem.id)
     if (!fetchedGenre) return
 
     editingGenreId.value = fetchedGenre.id
@@ -218,14 +201,7 @@ const handleSave = handleSubmit(async (values) => {
     try {
         if (isEditing.value && editingGenreId.value !== null) {
             const payload: GenrePayload = values.genres[0] ?? initialValues
-
-            await $fetch(`${baseUrl}/admin/genres/update-genre/${editingGenreId.value}`, {
-                method: 'PATCH',
-                headers: {
-                    Authorization: `Bearer ${token.value}`
-                },
-                body: payload
-            })
+            await genreStore.updateGenre(editingGenreId.value, payload)
 
             toast.add({
                 title: 'Success',
@@ -236,14 +212,7 @@ const handleSave = handleSubmit(async (values) => {
             const payload: CreateMultipleGenresPayload = {
                 genres: values.genres
             }
-
-            await $fetch(`${baseUrl}/admin/genres/create-multiple-genres`, {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${token.value}`
-                },
-                body: payload
-            })
+            await genreStore.createMultipleGenres(payload)
 
             toast.add({
                 title: 'Success',
@@ -253,11 +222,12 @@ const handleSave = handleSubmit(async (values) => {
         }
 
         handleModalClose()
-        fetchGenres()
-    } catch (error: any) {
+        loadGenresData()
+    } catch (error: unknown) {
         let errorMessage = 'An unexpected error occurred'
-        if (error.data?.message) {
-            errorMessage = error.data.message
+        const err = error as { data?: { message?: string } }
+        if (err.data?.message) {
+            errorMessage = err.data.message
         }
 
         toast.add({
@@ -271,18 +241,13 @@ const handleSave = handleSubmit(async (values) => {
 const confirmDelete = async () => {
     if (!deletingGenre.value) return
 
+    const genreId = deletingGenre.value.id
+
     await performWithLoading(LOADING_KEYS.isConfirm, async () => {
         try {
-            await $fetch(`${baseUrl}/admin/genres/delete-genre/${deletingGenre.value?.id}`, {
-                method: 'DELETE',
-                headers: {
-                    Authorization: `Bearer ${token.value}`
-                }
-            })
+            await genreStore.deleteGenreApi(genreId)
 
-            genresList.value = genresList.value?.filter(
-                (item) => item.id !== deletingGenre.value?.id
-            )
+            genresList.value = genresList.value.filter((item) => item.id !== genreId)
             totalItems.value -= 1
 
             toast.add({
@@ -292,10 +257,11 @@ const confirmDelete = async () => {
             })
 
             handleDeleteModalClose()
-        } catch (error: any) {
+        } catch (error: unknown) {
+            const err = error as { data?: { message?: string } }
             toast.add({
                 title: 'Error',
-                description: error.data?.message || 'An unexpected error occurred',
+                description: err.data?.message || 'An unexpected error occurred',
                 color: 'error'
             })
         }

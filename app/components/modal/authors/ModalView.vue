@@ -10,8 +10,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-    (e: 'close'): void
-    (e: 'edit'): void
+    (e: 'close' | 'edit'): void
 }>()
 </script>
 

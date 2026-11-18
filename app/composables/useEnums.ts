@@ -23,7 +23,7 @@ export function useEnums() {
     }
 
     // Specific formatting logic based on the enum types
-    const formatEnumValue = (columnKey: string, value: any): string => {
+    const formatEnumValue = (columnKey: string, value: unknown): unknown => {
         if (typeof value !== 'string') return value
 
         const upperVal = value.toUpperCase()
@@ -47,7 +47,7 @@ export function useEnums() {
         return formatLabel(value)
     }
 
-    const isEnumColumn = (columnKey: string, value: any): boolean => {
+    const isEnumColumn = (columnKey: string, value: unknown): boolean => {
         const enumKeys = ['role', 'format', 'language']
         if (enumKeys.includes(columnKey)) return true
 
@@ -63,7 +63,7 @@ export function useEnums() {
 
     const createOptions = <T extends Record<string, string>>(enumObj: T) => {
         return Object.values(enumObj).map((val) => ({
-            label: formatEnumValue('', val),
+            label: formatEnumValue('', val) as string,
             value: val
         }))
     }

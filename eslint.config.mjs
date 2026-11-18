@@ -18,8 +18,7 @@ export default withNuxt([
             ],
             // Flag unused Vue components and template variables as errors
             'vue/no-unused-components': 'error',
-            'vue/no-unused-vars': 'error',
-            'vue/no-undef-components': 'warn' // Optional: alerts if you use a component that isn't imported/registered
+            'vue/no-unused-vars': 'error'
         }
     }
 ])

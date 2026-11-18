@@ -1,20 +1,15 @@
+// app/pages/authors.vue
 <script lang="ts" setup>
 import { useForm, useFieldArray } from 'vee-validate'
-import type {
-    AuthorListItem,
-    Author,
-    AuthorsResponse,
-    AuthorByIdResponse,
-    CreateMultipleAuthorsPayload,
-    AuthorPayload,
-    AuthorsQuery
-} from '~/types/Author'
+import type { AuthorListItem, AuthorPayload, CreateMultipleAuthorsPayload } from '~/types/Author'
 import ModalEdit from '~/components/modal/authors/ModalEdit.vue'
 import ModalConfirmDelete from '~/components/modal/common/ModalConfirmDelete.vue'
 import ModalView from '~/components/modal/authors/ModalView.vue'
 import { useAuthorSchema } from '~/composables/schema/useAuthorSchema'
 import { useAuthorColumns } from '~/composables/columns/useAuthorColumns'
 import { Page } from '~/types/enums/Page'
+import DataTable from '~/components/DataTable.vue'
+import { useAuthorStore } from '~/stores/data/useAuthorStore'
 
 definePageMeta({
     page: 'Authors'
@@ -23,20 +18,19 @@ useHead({
     title: 'Authors - SMARTS Books Admin'
 })
 
-const baseUrl = useRuntimeConfig().public.baseApiUrl
 const baseFileUrl = useRuntimeConfig().public.baseFileUrl
-const token = useCookie('token')
 const toggleStore = useToggleStore()
 const toast = useToast()
 const paginationStore = usePaginationStore()
+const authorStore = useAuthorStore()
+
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
-const { performWithLoading, isLoading, LOADING_KEYS } = usePerformWithLoading()
+const { authorsList, author, totalCount } = storeToRefs(authorStore)
+const { isLoading, LOADING_KEYS, performWithLoading } = usePerformWithLoading()
 const { authorSchema } = useAuthorSchema()
 const { authorColumns } = useAuthorColumns()
 
 // --- State ---
-const authorsList = ref<AuthorListItem[]>([])
-const author = ref<Author | null>(null)
 const editingAuthorId = ref<string | null>(null)
 const deletingAuthor = ref<AuthorListItem | null>(null)
 
@@ -53,49 +47,36 @@ const {
 searchPlaceholder.value = 'Search authors...'
 createButtonText.value = 'Create Authors'
 createButtonAction.value = () => handleOpenCreateModal()
-// ---------------------------------
 
 onMounted(() => {
     paginationStore.setPageKey(Page.AUTHOR)
 })
 
-// --- Data Fetching ---
-const fetchAuthors = async () => {
+// --- Data Fetch Wrappers with Loading & Toast States ---
+const loadAuthorsData = async () => {
     await performWithLoading(LOADING_KEYS.isLoadData, async () => {
-        const queryParams: AuthorsQuery = {
-            page: currentPage.value,
-            limit: limit.value,
-            ...(search.value ? { search: search.value } : {})
+        try {
+            await authorStore.fetchAuthors(currentPage.value, limit.value, search.value)
+            totalItems.value = totalCount.value
+        } catch (error: unknown) {
+            const err = error as { data?: { message?: string } }
+            toast.add({
+                title: 'Error',
+                description: err.data?.message || 'Failed to fetch authors',
+                color: 'error'
+            })
         }
-
-        const response = await $fetch<AuthorsResponse>(`${baseUrl}/admin/authors/get-all-authors`, {
-            headers: {
-                Authorization: `Bearer ${token.value}`
-            },
-            query: queryParams
-        })
-
-        authorsList.value = response.data.authors
-        totalItems.value = response.data.totalCount
     })
 }
 
-const fetchAuthorById = async (id: string): Promise<Author | null> => {
+const loadAuthorDataById = async (id: string) => {
     try {
-        const response = await $fetch<AuthorByIdResponse>(
-            `${baseUrl}/admin/authors/get-author-by-id/${id}`,
-            {
-                headers: {
-                    Authorization: `Bearer ${token.value}`
-                }
-            }
-        )
-        author.value = response.data
-        return response.data
-    } catch (error: any) {
+        return await authorStore.fetchAuthorById(id)
+    } catch (error: unknown) {
+        const err = error as { data?: { message?: string } }
         toast.add({
             title: 'Error',
-            description: error.data?.message || 'Failed to fetch author details',
+            description: err.data?.message || 'Failed to fetch author details',
             color: 'error'
         })
         return null
@@ -103,16 +84,16 @@ const fetchAuthorById = async (id: string): Promise<Author | null> => {
 }
 
 // --- Lifecycle & Watchers ---
-watch([currentPage, limit], fetchAuthors)
+watch([currentPage, limit], loadAuthorsData)
 
 let searchTimeout: NodeJS.Timeout | null = null
 watch(search, () => {
     currentPage.value = 1
     if (searchTimeout) clearTimeout(searchTimeout)
-    searchTimeout = setTimeout(fetchAuthors, 400)
+    searchTimeout = setTimeout(loadAuthorsData, 400)
 })
 
-fetchAuthors()
+loadAuthorsData()
 
 const initialValues: AuthorPayload = {
     nameEn: '',
@@ -150,7 +131,7 @@ const handleOpenCreateModal = () => {
 }
 
 const handleViewClick = async (authorListItem: AuthorListItem) => {
-    const fetchedAuthor = await fetchAuthorById(authorListItem.id)
+    const fetchedAuthor = await loadAuthorDataById(authorListItem.id)
     if (!fetchedAuthor) return
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalView)
 }
@@ -191,7 +172,7 @@ const handleSwitchToEditFromView = async () => {
 }
 
 const handleEditClick = async (authorListItem: AuthorListItem) => {
-    const fetchedAuthor = await fetchAuthorById(authorListItem.id)
+    const fetchedAuthor = await loadAuthorDataById(authorListItem.id)
     if (!fetchedAuthor) return
 
     editingAuthorId.value = fetchedAuthor.id
@@ -247,13 +228,7 @@ const handleSave = handleSubmit(async (values) => {
         if (isEditing.value && editingAuthorId.value !== null) {
             const payload: AuthorPayload = formattedAuthors[0] ?? initialValues
 
-            await $fetch(`${baseUrl}/admin/authors/update-author/${editingAuthorId.value}`, {
-                method: 'PATCH',
-                headers: {
-                    Authorization: `Bearer ${token.value}`
-                },
-                body: payload
-            })
+            await authorStore.updateAuthor(editingAuthorId.value, payload)
 
             toast.add({
                 title: 'Success',
@@ -264,14 +239,7 @@ const handleSave = handleSubmit(async (values) => {
             const payload: CreateMultipleAuthorsPayload = {
                 authors: formattedAuthors
             }
-
-            await $fetch(`${baseUrl}/admin/authors/create-multiple-authors`, {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${token.value}`
-                },
-                body: payload
-            })
+            await authorStore.createMultipleAuthors(payload)
 
             toast.add({
                 title: 'Success',
@@ -281,11 +249,12 @@ const handleSave = handleSubmit(async (values) => {
         }
 
         handleModalClose()
-        fetchAuthors()
-    } catch (error: any) {
+        loadAuthorsData()
+    } catch (error: unknown) {
         let errorMessage = 'An unexpected error occurred'
-        if (error.data?.message) {
-            errorMessage = error.data.message
+        const err = error as { data?: { message?: string } }
+        if (err.data?.message) {
+            errorMessage = err.data.message
         }
 
         toast.add({
@@ -299,18 +268,13 @@ const handleSave = handleSubmit(async (values) => {
 const confirmDelete = async () => {
     if (!deletingAuthor.value) return
 
+    const authorId = deletingAuthor.value.id
+
     await performWithLoading(LOADING_KEYS.isConfirm, async () => {
         try {
-            await $fetch(`${baseUrl}/admin/authors/delete-author/${deletingAuthor.value?.id}`, {
-                method: 'DELETE',
-                headers: {
-                    Authorization: `Bearer ${token.value}`
-                }
-            })
+            await authorStore.deleteAuthor(authorId)
 
-            authorsList.value = authorsList.value?.filter(
-                (item) => item.id !== deletingAuthor.value?.id
-            )
+            authorsList.value = authorsList.value.filter((item) => item.id !== authorId)
             totalItems.value -= 1
 
             toast.add({
@@ -320,10 +284,11 @@ const confirmDelete = async () => {
             })
 
             handleDeleteModalClose()
-        } catch (error: any) {
+        } catch (error: unknown) {
+            const err = error as { data?: { message?: string } }
             toast.add({
                 title: 'Error',
-                description: error.data?.message || 'An unexpected error occurred',
+                description: err.data?.message || 'An unexpected error occurred',
                 color: 'error'
             })
         }
@@ -343,7 +308,6 @@ const confirmDelete = async () => {
             @delete="handleDeleteClick"
         />
 
-        <!-- View Modal -->
         <ModalView
             :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalView)"
             :author="author"
@@ -352,7 +316,6 @@ const confirmDelete = async () => {
             @edit="handleSwitchToEditFromView"
         />
 
-        <!-- Add/Edit Modal -->
         <ModalEdit
             :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
             :is-editing="isEditing"
@@ -365,7 +328,6 @@ const confirmDelete = async () => {
             @remove="remove"
         />
 
-        <!-- Delete Confirmation Modal -->
         <ModalConfirmDelete
             :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
             :loading="isLoading(LOADING_KEYS.isConfirm)"
