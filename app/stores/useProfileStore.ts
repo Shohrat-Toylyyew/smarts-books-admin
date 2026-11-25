@@ -12,11 +12,12 @@ export const useProfileStore = defineStore('profile', () => {
                 }
             })
             profile.value = data.value?.data
-        } catch (error: any) {
+        } catch (error: unknown) {
             let errorMessage = 'An unexpected error occurred'
+            const err = error as { data?: { message?: string } }
 
-            if (error.data?.message) {
-                errorMessage = error.data.message
+            if (err.data?.message) {
+                errorMessage = err.data.message
             }
 
             toast.add({

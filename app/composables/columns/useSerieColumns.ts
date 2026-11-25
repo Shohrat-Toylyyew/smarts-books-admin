@@ -6,7 +6,7 @@ export const useSerieColumns = () => {
         { key: 'name', label: 'Name' },
         { key: 'startYear', label: 'Start Year' },
         { key: 'endYear', label: 'End Year' },
-        { key: 'author.name', label: 'Author Name' }
+        { key: 'authorId', label: 'Author' }
     ])
 
     return { serieColumns }

@@ -1,8 +1,7 @@
-<script setup lang="ts" generic="T extends Record<string, unknown>">
+<script setup lang="ts" generic="T extends Record<string, any>">
 import { computed } from 'vue'
 import { formatBoolean } from '~/composables/helpers/format-boolean'
 import Icon from '~/UI/icon/Icon.vue'
-import type { Column } from '~/types/Column'
 
 const props = defineProps<{
     data?: T[]
@@ -15,9 +14,9 @@ const items = computed(() => props.data ?? [])
 const paginationStore = usePaginationStore()
 const { currentPage, limit } = storeToRefs(paginationStore)
 const baseFileUrl = useRuntimeConfig().public.baseFileUrl
+const { locale } = useI18n()
 
 const { formatEnumValue, isEnumColumn } = useEnums()
-const { getLocalized } = useLocalizedField()
 
 const emit = defineEmits<{
     view: [row: T]
@@ -31,39 +30,24 @@ const handleView = (row: T) => emit('view', row)
 const handleEdit = (row: T) => emit('edit', row)
 const handleDelete = (row: T) => emit('delete', row)
 
-/**
- * Resolves column values supporting nested paths (e.g. 'author.name')
- * and multi-language localized fields via the global composable.
- */
-const resolveColumnValue = (row: T, key: string): string => {
-    // 1. Handle nested keys like 'author.name'
-    if (key.includes('.')) {
-        const parts = key.split('.')
-        let current: unknown = row
-        for (const part of parts) {
-            if (current && typeof current === 'object' && part in current) {
-                current = (current as Record<string, unknown>)[part]
-            } else {
-                current = undefined
-                break
-            }
-        }
-
-        // If the nested property exists directly (e.g. author.nameTk or similar exact value)
-        if (current !== undefined && current !== null && current !== '') {
-            return String(current)
-        }
-
-        // If it's a nested object (like `author`), use getLocalized on the sub-object
-        if (parts.length === 2 && parts[0]) {
-            const parentObj = row[parts[0]] as Record<string, unknown> | null | undefined
-            const fieldBase = parts[1]! // e.g. 'name' from 'author.name'
-            return getLocalized(parentObj, fieldBase)
-        }
+const getLocalizedValue = (row: T, key: string) => {
+    if (row[key] !== undefined && row[key] !== null) {
+        return row[key]
     }
 
-    // 2. Handle flat keys using the localized field composable
-    return getLocalized(row, key)
+    const currentLang = locale.value.charAt(0).toUpperCase() + locale.value.slice(1)
+    const localizedKey = `${key}${currentLang}`
+    const englishKey = `${key}En`
+
+    if (row[localizedKey] !== undefined && row[localizedKey] !== null && row[localizedKey] !== '') {
+        return row[localizedKey]
+    }
+
+    if (row[englishKey] !== undefined && row[englishKey] !== null && row[englishKey] !== '') {
+        return row[englishKey]
+    }
+
+    return row[key] ?? '-'
 }
 </script>
 
@@ -79,7 +63,7 @@ const resolveColumnValue = (row: T, key: string): string => {
                     <th class="px-4 py-3 w-16"></th>
                     <th
                         v-for="column in columns"
-                        :key="String(column.key)"
+                        :key="column.key"
                         class="px-4 py-3 font-semibold text-gray-800"
                     >
                         {{ column.label }}
@@ -143,14 +127,14 @@ const resolveColumnValue = (row: T, key: string): string => {
                 <template v-else>
                     <tr
                         v-for="(row, index) in items"
-                        :key="String(row.id || index)"
+                        :key="row.id || index"
                         class="hover:bg-gray-50 transition"
                     >
                         <td class="px-4 py-3 text-gray-500">{{ rowIndex(index) }}</td>
 
                         <td
                             v-for="column in columns"
-                            :key="String(column.key)"
+                            :key="column.key"
                             class="px-4 py-3 align-middle"
                         >
                             <!-- Handle Avatar / Image columns -->
@@ -186,7 +170,7 @@ const resolveColumnValue = (row: T, key: string): string => {
                                 >
                                     {{
                                         formatBoolean(
-                                            row[column.key] as boolean,
+                                            row[column.key],
                                             column.trueText,
                                             column.falseText
                                         )
@@ -198,18 +182,18 @@ const resolveColumnValue = (row: T, key: string): string => {
                             <template v-else>
                                 <div
                                     class="max-w-xs md:max-w-sm truncate"
-                                    :title="resolveColumnValue(row, column.key)"
+                                    :title="getLocalizedValue(row, column.key)"
                                 >
                                     {{
                                         (isEnumColumn(
                                             column.key,
-                                            resolveColumnValue(row, column.key)
+                                            getLocalizedValue(row, column.key)
                                         )
                                             ? formatEnumValue(
                                                   column.key,
-                                                  resolveColumnValue(row, column.key)
+                                                  getLocalizedValue(row, column.key)
                                               )
-                                            : resolveColumnValue(row, column.key)) ?? '-'
+                                            : getLocalizedValue(row, column.key)) ?? '-'
                                     }}
                                 </div>
                             </template>
