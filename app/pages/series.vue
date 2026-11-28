@@ -82,6 +82,17 @@ const loadSeriesData = async () => {
     })
 }
 
+const formattedSeriesList = computed<SerieItem[]>(() => {
+    return seriesList.value.map((serie: SerieItem) => {
+        const author = authorsList.value.find((a) => a.id === serie.authorId)
+
+        return {
+            ...serie,
+            authorId: author?.nameEn ?? ''
+        }
+    })
+})
+
 const loadSerieDataById = async (id: string) => {
     try {
         const fetchedSerie = await serieStore.fetchSerieById(id)
@@ -313,7 +324,7 @@ const confirmDelete = async () => {
 <template>
     <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
         <DataTable
-            :data="seriesList"
+            :data="formattedSeriesList"
             :columns="serieColumns"
             :loading="isLoading(LOADING_KEYS.isLoadData)"
             empty-message="No series found"
