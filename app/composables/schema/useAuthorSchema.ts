@@ -9,8 +9,14 @@ export const useAuthorSchema = () => {
         aboutAuthorEn: z.string().optional().nullable(),
         aboutAuthorRu: z.string().optional().nullable(),
         aboutAuthorTk: z.string().optional().nullable(),
-        birthYear: z.number({ message: 'Birth year must be a number' }).max(new Date().getFullYear(), 'Year must not be in the future'),
-        deathYear: z.number({ message: 'Death year must be a number' }).max(new Date().getFullYear(), 'Year must not be in the future').optional().nullable()
+        birthYear: z
+            .number({ message: 'Birth year must be a number' })
+            .max(new Date().getFullYear(), 'Year must not be in the future'),
+        deathYear: z
+            .number({ message: 'Death year must be a number' })
+            .max(new Date().getFullYear(), 'Year must not be in the future')
+            .optional()
+            .nullable()
     }
 
     const authorSchema = toTypedSchema(
