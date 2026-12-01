@@ -1,5 +1,5 @@
 export enum FileStatus {
-    ACCEPTED = 'ACCEPTED',
-    BLOCKED = 'BLOCKED',
-    PENDING = 'PENDING'
+  ACCEPTED = 'ACCEPTED',
+  BLOCKED = 'BLOCKED',
+  PENDING = 'PENDING'
 }

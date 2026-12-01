@@ -12,10 +12,10 @@ import DataTable from '~/components/DataTable.vue'
 import { useAuthorStore } from '~/stores/data/useAuthorStore'
 
 definePageMeta({
-    page: 'Authors'
+  page: 'Authors'
 })
 useHead({
-    title: 'Authors - SMARTS Books Admin'
+  title: 'Authors - SMARTS Books Admin'
 })
 
 const baseFileUrl = useRuntimeConfig().public.baseFileUrl
@@ -38,10 +38,10 @@ const isEditing = computed(() => editingAuthorId.value !== null)
 
 // --- Global Header Integration ---
 const {
-    searchQuery: search,
-    searchPlaceholder,
-    createButtonText,
-    createButtonAction
+  searchQuery: search,
+  searchPlaceholder,
+  createButtonText,
+  createButtonAction
 } = useHeaderState()
 
 searchPlaceholder.value = 'Search authors...'
@@ -49,38 +49,38 @@ createButtonText.value = 'Create Authors'
 createButtonAction.value = () => handleOpenCreateModal()
 
 onMounted(() => {
-    paginationStore.setPageKey(Page.AUTHOR)
+  paginationStore.setPageKey(Page.AUTHOR)
 })
 
 // --- Data Fetch Wrappers with Loading & Toast States ---
 const loadAuthorsData = async () => {
-    await performWithLoading(LOADING_KEYS.isLoadData, async () => {
-        try {
-            await authorStore.fetchAuthors(currentPage.value, limit.value, search.value)
-            totalItems.value = totalCount.value
-        } catch (error: unknown) {
-            const err = error as { data?: { message?: string } }
-            toast.add({
-                title: 'Error',
-                description: err.data?.message || 'Failed to fetch authors',
-                color: 'error'
-            })
-        }
-    })
+  await performWithLoading(LOADING_KEYS.isLoadData, async () => {
+    try {
+      await authorStore.fetchAuthors(currentPage.value, limit.value, search.value)
+      totalItems.value = totalCount.value
+    } catch (error: unknown) {
+      const err = error as { data?: { message?: string } }
+      toast.add({
+        title: 'Error',
+        description: err.data?.message || 'Failed to fetch authors',
+        color: 'error'
+      })
+    }
+  })
 }
 
 const loadAuthorDataById = async (id: string) => {
-    try {
-        return await authorStore.fetchAuthorById(id)
-    } catch (error: unknown) {
-        const err = error as { data?: { message?: string } }
-        toast.add({
-            title: 'Error',
-            description: err.data?.message || 'Failed to fetch author details',
-            color: 'error'
-        })
-        return null
-    }
+  try {
+    return await authorStore.fetchAuthorById(id)
+  } catch (error: unknown) {
+    const err = error as { data?: { message?: string } }
+    toast.add({
+      title: 'Error',
+      description: err.data?.message || 'Failed to fetch author details',
+      color: 'error'
+    })
+    return null
+  }
 }
 
 // --- Lifecycle & Watchers ---
@@ -88,247 +88,247 @@ watch([currentPage, limit], loadAuthorsData)
 
 let searchTimeout: NodeJS.Timeout | null = null
 watch(search, () => {
-    currentPage.value = 1
-    if (searchTimeout) clearTimeout(searchTimeout)
-    searchTimeout = setTimeout(loadAuthorsData, 400)
+  currentPage.value = 1
+  if (searchTimeout) clearTimeout(searchTimeout)
+  searchTimeout = setTimeout(loadAuthorsData, 400)
 })
 
 loadAuthorsData()
 
 const initialValues: AuthorPayload = {
-    nameEn: '',
-    nameRu: '',
-    nameTk: '',
-    authorImage: null,
-    aboutAuthorEn: null,
-    aboutAuthorRu: null,
-    aboutAuthorTk: null,
-    birthYear: new Date().getFullYear(),
-    deathYear: null
+  nameEn: '',
+  nameRu: '',
+  nameTk: '',
+  authorImage: null,
+  aboutAuthorEn: null,
+  aboutAuthorRu: null,
+  aboutAuthorTk: null,
+  birthYear: new Date().getFullYear(),
+  deathYear: null
 }
 
 const { handleSubmit, isSubmitting, resetForm } = useForm({
-    validationSchema: authorSchema,
-    initialValues: {
-        authors: [initialValues]
-    }
+  validationSchema: authorSchema,
+  initialValues: {
+    authors: [initialValues]
+  }
 })
 
 const { fields, push, remove } = useFieldArray('authors')
 
 // --- Modal & Action Handlers ---
 const handleOpenCreateModal = () => {
-    editingAuthorId.value = null
-    author.value = null
-    resetForm({
-        values: {
-            authors: [initialValues]
-        }
-    })
-    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
+  editingAuthorId.value = null
+  author.value = null
+  resetForm({
+    values: {
+      authors: [initialValues]
+    }
+  })
+  toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
 }
 
 const handleViewClick = async (authorListItem: AuthorItem) => {
-    const fetchedAuthor = await loadAuthorDataById(authorListItem.id)
-    if (!fetchedAuthor) return
-    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalView)
+  const fetchedAuthor = await loadAuthorDataById(authorListItem.id)
+  if (!fetchedAuthor) return
+  toggleStore.handleOpen(TOGGLE_KEYS.toggleModalView)
 }
 
 const handleViewModalClose = () => {
-    author.value = null
-    toggleStore.handleClose(TOGGLE_KEYS.toggleModalView)
+  author.value = null
+  toggleStore.handleClose(TOGGLE_KEYS.toggleModalView)
 }
 
 const handleSwitchToEditFromView = async () => {
-    if (!author.value) return
-    const fetchedAuthor = author.value
-    handleViewModalClose()
+  if (!author.value) return
+  const fetchedAuthor = author.value
+  handleViewModalClose()
 
-    editingAuthorId.value = fetchedAuthor.id
+  editingAuthorId.value = fetchedAuthor.id
 
-    resetForm({
-        values: {
-            authors: [
-                {
-                    nameEn: fetchedAuthor.nameEn,
-                    nameRu: fetchedAuthor.nameRu,
-                    nameTk: fetchedAuthor.nameTk,
-                    authorImage: fetchedAuthor.authorImage,
-                    aboutAuthorEn: fetchedAuthor.aboutAuthorEn,
-                    aboutAuthorRu: fetchedAuthor.aboutAuthorRu,
-                    aboutAuthorTk: fetchedAuthor.aboutAuthorTk,
-                    birthYear: fetchedAuthor.birthYear,
-                    deathYear: fetchedAuthor.deathYear ?? null
-                }
-            ]
+  resetForm({
+    values: {
+      authors: [
+        {
+          nameEn: fetchedAuthor.nameEn,
+          nameRu: fetchedAuthor.nameRu,
+          nameTk: fetchedAuthor.nameTk,
+          authorImage: fetchedAuthor.authorImage,
+          aboutAuthorEn: fetchedAuthor.aboutAuthorEn,
+          aboutAuthorRu: fetchedAuthor.aboutAuthorRu,
+          aboutAuthorTk: fetchedAuthor.aboutAuthorTk,
+          birthYear: fetchedAuthor.birthYear,
+          deathYear: fetchedAuthor.deathYear ?? null
         }
-    })
+      ]
+    }
+  })
 
-    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
+  toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
 }
 
 const handleEditClick = async (authorListItem: AuthorItem) => {
-    const fetchedAuthor = await loadAuthorDataById(authorListItem.id)
-    if (!fetchedAuthor) return
+  const fetchedAuthor = await loadAuthorDataById(authorListItem.id)
+  if (!fetchedAuthor) return
 
-    editingAuthorId.value = fetchedAuthor.id
+  editingAuthorId.value = fetchedAuthor.id
 
-    resetForm({
-        values: {
-            authors: [
-                {
-                    nameEn: fetchedAuthor.nameEn,
-                    nameRu: fetchedAuthor.nameRu,
-                    nameTk: fetchedAuthor.nameTk,
-                    authorImage: fetchedAuthor.authorImage,
-                    aboutAuthorEn: fetchedAuthor.aboutAuthorEn,
-                    aboutAuthorRu: fetchedAuthor.aboutAuthorRu,
-                    aboutAuthorTk: fetchedAuthor.aboutAuthorTk,
-                    birthYear: fetchedAuthor.birthYear,
-                    deathYear: fetchedAuthor.deathYear ?? null
-                }
-            ]
+  resetForm({
+    values: {
+      authors: [
+        {
+          nameEn: fetchedAuthor.nameEn,
+          nameRu: fetchedAuthor.nameRu,
+          nameTk: fetchedAuthor.nameTk,
+          authorImage: fetchedAuthor.authorImage,
+          aboutAuthorEn: fetchedAuthor.aboutAuthorEn,
+          aboutAuthorRu: fetchedAuthor.aboutAuthorRu,
+          aboutAuthorTk: fetchedAuthor.aboutAuthorTk,
+          birthYear: fetchedAuthor.birthYear,
+          deathYear: fetchedAuthor.deathYear ?? null
         }
-    })
+      ]
+    }
+  })
 
-    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
+  toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
 }
 
 const handleModalClose = () => {
-    editingAuthorId.value = null
-    author.value = null
-    resetForm()
-    toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)
+  editingAuthorId.value = null
+  author.value = null
+  resetForm()
+  toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)
 }
 
 const handleDeleteClick = (authorItem: AuthorItem) => {
-    deletingAuthor.value = authorItem
-    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalConfirm)
+  deletingAuthor.value = authorItem
+  toggleStore.handleOpen(TOGGLE_KEYS.toggleModalConfirm)
 }
 
 const handleDeleteModalClose = () => {
-    deletingAuthor.value = null
-    toggleStore.handleClose(TOGGLE_KEYS.toggleModalConfirm)
+  deletingAuthor.value = null
+  toggleStore.handleClose(TOGGLE_KEYS.toggleModalConfirm)
 }
 
 // --- API Mutations ---
 const handleSave = handleSubmit(async (values) => {
-    try {
-        const formattedAuthors = values.authors.map((item) => ({
-            ...item,
-            deathYear: item.deathYear ? Number(item.deathYear) : undefined
-        }))
+  try {
+    const formattedAuthors = values.authors.map((item) => ({
+      ...item,
+      deathYear: item.deathYear ? Number(item.deathYear) : undefined
+    }))
 
-        if (isEditing.value && editingAuthorId.value !== null) {
-            const payload: AuthorPayload = formattedAuthors[0] ?? initialValues
+    if (isEditing.value && editingAuthorId.value !== null) {
+      const payload: AuthorPayload = formattedAuthors[0] ?? initialValues
 
-            await authorStore.updateAuthor(editingAuthorId.value, payload)
+      await authorStore.updateAuthor(editingAuthorId.value, payload)
 
-            toast.add({
-                title: 'Success',
-                description: 'Successfully updated author',
-                color: 'success'
-            })
-        } else {
-            const payload: CreateMultipleAuthorsPayload = {
-                authors: formattedAuthors
-            }
-            await authorStore.createMultipleAuthors(payload)
+      toast.add({
+        title: 'Success',
+        description: 'Successfully updated author',
+        color: 'success'
+      })
+    } else {
+      const payload: CreateMultipleAuthorsPayload = {
+        authors: formattedAuthors
+      }
+      await authorStore.createMultipleAuthors(payload)
 
-            toast.add({
-                title: 'Success',
-                description: `Successfully created ${formattedAuthors.length} author(s)`,
-                color: 'success'
-            })
-        }
-
-        handleModalClose()
-        loadAuthorsData()
-    } catch (error: unknown) {
-        let errorMessage = 'An unexpected error occurred'
-        const err = error as { data?: { message?: string } }
-        if (err.data?.message) {
-            errorMessage = err.data.message
-        }
-
-        toast.add({
-            title: 'Error',
-            description: errorMessage,
-            color: 'error'
-        })
+      toast.add({
+        title: 'Success',
+        description: `Successfully created ${formattedAuthors.length} author(s)`,
+        color: 'success'
+      })
     }
+
+    handleModalClose()
+    loadAuthorsData()
+  } catch (error: unknown) {
+    let errorMessage = 'An unexpected error occurred'
+    const err = error as { data?: { message?: string } }
+    if (err.data?.message) {
+      errorMessage = err.data.message
+    }
+
+    toast.add({
+      title: 'Error',
+      description: errorMessage,
+      color: 'error'
+    })
+  }
 })
 
 const confirmDelete = async () => {
-    if (!deletingAuthor.value) return
+  if (!deletingAuthor.value) return
 
-    const authorId = deletingAuthor.value.id
+  const authorId = deletingAuthor.value.id
 
-    await performWithLoading(LOADING_KEYS.isConfirm, async () => {
-        try {
-            await authorStore.deleteAuthor(authorId)
+  await performWithLoading(LOADING_KEYS.isConfirm, async () => {
+    try {
+      await authorStore.deleteAuthor(authorId)
 
-            authorsList.value = authorsList.value.filter((item) => item.id !== authorId)
-            totalItems.value -= 1
+      authorsList.value = authorsList.value.filter((item) => item.id !== authorId)
+      totalItems.value -= 1
 
-            toast.add({
-                title: 'Success',
-                description: 'Successfully deleted author',
-                color: 'success'
-            })
+      toast.add({
+        title: 'Success',
+        description: 'Successfully deleted author',
+        color: 'success'
+      })
 
-            handleDeleteModalClose()
-        } catch (error: unknown) {
-            const err = error as { data?: { message?: string } }
-            toast.add({
-                title: 'Error',
-                description: err.data?.message || 'An unexpected error occurred',
-                color: 'error'
-            })
-        }
-    })
+      handleDeleteModalClose()
+    } catch (error: unknown) {
+      const err = error as { data?: { message?: string } }
+      toast.add({
+        title: 'Error',
+        description: err.data?.message || 'An unexpected error occurred',
+        color: 'error'
+      })
+    }
+  })
 }
 </script>
 
 <template>
-    <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
-        <DataTable
-            :data="authorsList"
-            :columns="authorColumns"
-            :loading="isLoading(LOADING_KEYS.isLoadData)"
-            empty-message="No authors found"
-            @view="handleViewClick"
-            @edit="handleEditClick"
-            @delete="handleDeleteClick"
-        />
+  <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
+    <DataTable
+      :data="authorsList"
+      :columns="authorColumns"
+      :loading="isLoading(LOADING_KEYS.isLoadData)"
+      empty-message="No authors found"
+      @view="handleViewClick"
+      @edit="handleEditClick"
+      @delete="handleDeleteClick"
+    />
 
-        <ModalView
-            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalView)"
-            :author="author"
-            :base-file-url="baseFileUrl"
-            @close="handleViewModalClose"
-            @edit="handleSwitchToEditFromView"
-        />
+    <ModalView
+      :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalView)"
+      :author="author"
+      :base-file-url="baseFileUrl"
+      @close="handleViewModalClose"
+      @edit="handleSwitchToEditFromView"
+    />
 
-        <ModalEdit
-            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
-            :is-editing="isEditing"
-            :is-submitting="isSubmitting"
-            :fields="fields"
-            :initial-values="initialValues"
-            @save="handleSave"
-            @close="handleModalClose"
-            @push="push"
-            @remove="remove"
-        />
+    <ModalEdit
+      :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
+      :is-editing="isEditing"
+      :is-submitting="isSubmitting"
+      :fields="fields"
+      :initial-values="initialValues"
+      @save="handleSave"
+      @close="handleModalClose"
+      @push="push"
+      @remove="remove"
+    />
 
-        <ModalConfirmDelete
-            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
-            :loading="isLoading(LOADING_KEYS.isConfirm)"
-            :name="deletingAuthor?.nameEn"
-            :page="Page.AUTHOR"
-            @save="confirmDelete"
-            @close="handleDeleteModalClose"
-        />
-    </div>
+    <ModalConfirmDelete
+      :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
+      :loading="isLoading(LOADING_KEYS.isConfirm)"
+      :name="deletingAuthor?.nameEn"
+      :page="Page.AUTHOR"
+      @save="confirmDelete"
+      @close="handleDeleteModalClose"
+    />
+  </div>
 </template>

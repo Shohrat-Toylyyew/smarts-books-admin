@@ -1,6 +1,6 @@
 export interface Column {
-    key: string
-    label: string
-    trueText?: string
-    falseText?: string
+  key: string
+  label: string
+  trueText?: string
+  falseText?: string
 }

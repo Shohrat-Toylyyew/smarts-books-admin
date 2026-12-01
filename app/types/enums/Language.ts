@@ -1,6 +1,6 @@
 export enum Language {
-    EN = 'EN',
-    RU = 'RU',
-    TK = 'TK',
-    TR = 'TR'
+  EN = 'EN',
+  RU = 'RU',
+  TK = 'TK',
+  TR = 'TR'
 }
