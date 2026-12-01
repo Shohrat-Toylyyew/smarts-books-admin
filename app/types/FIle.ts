@@ -11,16 +11,27 @@ export interface FilesQuery {
     format?: BookFormat
 }
 
-export interface FileItem {
-    id: string
+interface FileBase {
     fileUrl: string
     fileSizeByte: number
     format: BookFormat
-    language: Language
+}
+
+export interface FilePayload extends FileBase {
+    language?: Language | null
+    bookId?: string | null
+    uploaderId?: string | null
+    status?: FileStatus
+    downloadCount?: number
+}
+
+export interface FileItem extends FileBase {
+    id: string
+    language: Language | null
+    bookId: string | null
+    uploaderId: string | null
     status: FileStatus
     downloadCount: number
-    bookId: string
-    uploaderId: string
     createdAt: string
     updatedAt: string
 }

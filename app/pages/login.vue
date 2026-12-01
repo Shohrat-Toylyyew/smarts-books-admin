@@ -30,13 +30,36 @@ const { handleSubmit, isSubmitting } = useForm({
     validationSchema: loginSchema
 })
 
+const statusErrorMessages: Record<number, string> = {
+    400: 'Payload validation failed',
+    401: 'Invalid username or password',
+    403: 'Admin user is blocked'
+}
+
+const getLoginErrorMessage = (error: unknown): string => {
+    if (typeof error === 'object' && error !== null) {
+        const err = error as { statusCode?: number; data?: { message?: string } }
+
+        if (err.statusCode !== undefined && err.statusCode in statusErrorMessages) {
+            return String(statusErrorMessages[err.statusCode])
+        }
+
+        if (typeof err.data?.message === 'string') {
+            return err.data.message
+        }
+    }
+
+    return 'An unexpected error occurred'
+}
+
 const handleLogin = handleSubmit(async (values) => {
     const payload: SignInPayload = {
         username: values.username,
         password: values.password
     }
+
     try {
-        const response = await $fetch<Promise<SignInResponse>>(`${baseUrl}/admin/auth/sign-in`, {
+        const response = await $fetch<SignInResponse>(`${baseUrl}/admin/auth/sign-in`, {
             method: 'POST',
             body: payload
         })
@@ -50,23 +73,10 @@ const handleLogin = handleSubmit(async (values) => {
         })
 
         await navigateTo('/admin')
-    } catch (error: any) {
-        const statusCode = error.statusCode
-        let errorMessage = 'An unexpected error occurred'
-
-        if (statusCode === 400) {
-            errorMessage = 'Payload validation failed'
-        } else if (statusCode === 401) {
-            errorMessage = 'Invalid username or password'
-        } else if (statusCode === 403) {
-            errorMessage = 'Admin user is blocked'
-        } else if (error.data?.message) {
-            errorMessage = error.data.message
-        }
-
+    } catch (error: unknown) {
         toast.add({
             title: 'Error',
-            description: errorMessage,
+            description: getLoginErrorMessage(error),
             color: 'error'
         })
     }

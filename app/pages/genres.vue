@@ -98,7 +98,6 @@ loadGenresData()
 const initialValues: GenrePayload = {
     nameEn: '',
     nameRu: '',
-    nameTr: '',
     nameTk: ''
 }
 
@@ -147,7 +146,6 @@ const handleSwitchToEditFromView = async () => {
                 {
                     nameEn: fetchedGenre.nameEn,
                     nameRu: fetchedGenre.nameRu,
-                    nameTr: fetchedGenre.nameTr,
                     nameTk: fetchedGenre.nameTk
                 }
             ]
@@ -169,7 +167,6 @@ const handleEditClick = async (genreItem: GenreItem) => {
                 {
                     nameEn: fetchedGenre.nameEn,
                     nameRu: fetchedGenre.nameRu,
-                    nameTr: fetchedGenre.nameTr,
                     nameTk: fetchedGenre.nameTk
                 }
             ]

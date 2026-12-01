@@ -8,7 +8,7 @@ import type {
     BookPayload,
     BooksQuery
 } from '~/types/Book'
-import type { AuthorListItem, AuthorsResponse } from '~/types/Author'
+import type { AuthorItem, AuthorsResponse } from '~/types/Author'
 import type { SerieItem, SeriesResponse } from '~/types/Serie'
 import type { GenreItem, GenresResponse } from '~/types/Genre'
 import ModalEdit from '~/components/modal/books/ModalEdit.vue'
@@ -43,7 +43,7 @@ const book = ref<BookItem | null>(null)
 const editingBookId = ref<string | null>(null)
 const deletingBook = ref<BookItem | null>(null)
 
-const authors = ref<AuthorListItem[]>([])
+const authors = ref<AuthorItem[]>([])
 const series = ref<SerieItem[]>([])
 const genres = ref<GenreItem[]>([])
 
@@ -147,16 +147,14 @@ fetchBooks()
 const initialValues: BookPayload = {
     nameEn: '',
     nameRu: '',
-    nameTr: '',
     nameTk: '',
     coverImage: null,
     aboutBookEn: null,
     aboutBookRu: null,
-    aboutBookTr: null,
     aboutBookTk: null,
     publishYear: new Date().getFullYear(),
-    serieId: '',
-    authorId: '',
+    serieId: null,
+    authorId: null,
     genreIds: []
 }
 
@@ -205,12 +203,10 @@ const handleSwitchToEditFromView = async () => {
                 {
                     nameEn: fetchedBook.nameEn,
                     nameRu: fetchedBook.nameRu,
-                    nameTr: fetchedBook.nameTr,
                     nameTk: fetchedBook.nameTk,
                     coverImage: fetchedBook.coverImage,
                     aboutBookEn: fetchedBook.aboutBookEn,
                     aboutBookRu: fetchedBook.aboutBookRu,
-                    aboutBookTr: fetchedBook.aboutBookTr,
                     aboutBookTk: fetchedBook.aboutBookTk,
                     publishYear: fetchedBook.publishYear,
                     serieId: fetchedBook.serieId,
@@ -236,12 +232,10 @@ const handleEditClick = async (bookListItem: BookItem) => {
                 {
                     nameEn: fetchedBook.nameEn,
                     nameRu: fetchedBook.nameRu,
-                    nameTr: fetchedBook.nameTr,
                     nameTk: fetchedBook.nameTk,
                     coverImage: fetchedBook.coverImage,
                     aboutBookEn: fetchedBook.aboutBookEn,
                     aboutBookRu: fetchedBook.aboutBookRu,
-                    aboutBookTr: fetchedBook.aboutBookTr,
                     aboutBookTk: fetchedBook.aboutBookTk,
                     publishYear: fetchedBook.publishYear,
                     serieId: fetchedBook.serieId,

@@ -12,8 +12,7 @@ export function useEnums() {
     const languageMap: Record<string, string> = {
         EN: 'English',
         RU: 'Russian',
-        TK: 'Turkmen',
-        TR: 'Turkish'
+        TK: 'Turkmen'
     }
 
     const formatLabel = (value: string): string => {

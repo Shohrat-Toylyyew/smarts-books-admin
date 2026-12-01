@@ -5,8 +5,8 @@ export const useAuthorStore = defineStore('author', () => {
     const token = useCookie('token')
 
     // --- State ---
-    const authorsList = ref<AuthorListItem[]>([])
-    const author = ref<Author | null>(null)
+    const authorsList = ref<AuthorItem[]>([])
+    const author = ref<AuthorItem | null>(null)
     const totalCount = ref(0)
 
     // --- Actions ---
@@ -29,7 +29,7 @@ export const useAuthorStore = defineStore('author', () => {
         return response.data
     }
 
-    const fetchAuthorById = async (id: string): Promise<Author> => {
+    const fetchAuthorById = async (id: string): Promise<AuthorItem> => {
         const response = await $fetch<AuthorByIdResponse>(
             `${baseUrl}/admin/authors/get-author-by-id/${id}`,
             {

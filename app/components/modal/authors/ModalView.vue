@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { Author } from '~/types/Author'
+import type { AuthorItem } from '~/types/Author'
 import Modal from '~/components/modal/Modal.vue'
 
 defineProps<{
     isOpen: boolean
-    author: Author | null
+    author: AuthorItem | null
     baseFileUrl: string
     loading?: boolean
 }>()
@@ -58,10 +58,6 @@ const emit = defineEmits<{
                     <span class="font-medium text-gray-800">{{ author.nameRu || '-' }}</span>
                 </div>
                 <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
-                    <span class="block font-medium text-gray-400 text-xs uppercase">Name (TR)</span>
-                    <span class="font-medium text-gray-800">{{ author.nameTr || '-' }}</span>
-                </div>
-                <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
                     <span class="block font-medium text-gray-400 text-xs uppercase">Name (TK)</span>
                     <span class="font-medium text-gray-800">{{ author.nameTk || '-' }}</span>
                 </div>
@@ -83,14 +79,6 @@ const emit = defineEmits<{
                     >
                     <p class="text-gray-700 text-sm whitespace-pre-wrap">
                         {{ author.aboutAuthorRu || '-' }}
-                    </p>
-                </div>
-                <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
-                    <span class="block mb-1 font-medium text-gray-400 text-xs uppercase"
-                        >About (TR)</span
-                    >
-                    <p class="text-gray-700 text-sm whitespace-pre-wrap">
-                        {{ author.aboutAuthorTr || '-' }}
                     </p>
                 </div>
                 <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">

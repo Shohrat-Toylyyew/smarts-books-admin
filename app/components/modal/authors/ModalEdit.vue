@@ -67,12 +67,6 @@ const emit = defineEmits<{
                         </div>
                         <div class="gap-3 grid grid-cols-1 md:grid-cols-2">
                             <InputField
-                                :id="`authors[${index}].nameTr`"
-                                :name="`authors[${index}].nameTr`"
-                                placeholder="Name (TR)"
-                                label="Name (TR)"
-                            />
-                            <InputField
                                 :id="`authors[${index}].nameTk`"
                                 :name="`authors[${index}].nameTk`"
                                 placeholder="Name (TK)"
@@ -115,13 +109,6 @@ const emit = defineEmits<{
                             :name="`authors[${index}].aboutAuthorRu`"
                             placeholder="About (RU)"
                             label="About (RU)"
-                        />
-
-                        <TextArea
-                            :id="`authors[${index}].aboutAuthorTr`"
-                            :name="`authors[${index}].aboutAuthorTr`"
-                            placeholder="About (TR)"
-                            label="About (TR)"
                         />
                         <TextArea
                             :id="`authors[${index}].aboutAuthorTk`"

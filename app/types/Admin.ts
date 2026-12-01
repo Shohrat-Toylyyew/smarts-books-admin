@@ -7,21 +7,21 @@ export interface AdminsQuery {
     status?: boolean
 }
 
-export interface AdminPayload {
+interface AdminBase {
     username: string
     fullName: string
-    password: string
     role: Role
+}
+
+export interface AdminPayload extends AdminBase {
+    password: string
     status?: boolean
     avatar?: string | null
 }
 
-export interface AdminItem {
+export interface AdminItem extends AdminBase {
     id: string
-    username: string
-    fullName: string
-    role: Role
-    avatar: string
+    avatar: string | null
     status: boolean
 }
 
@@ -34,4 +34,18 @@ export interface AdminsResponse {
     status: string
     message: string
     data: AdminsListData
+}
+
+export interface AdminByIdResponse {
+    status: string
+    message: string
+    data: AdminItem
+}
+
+export interface CreateAdminResponse {
+    status: string
+    message: string
+    data: {
+        id: string
+    }
 }

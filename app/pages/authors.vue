@@ -1,7 +1,7 @@
 // app/pages/authors.vue
 <script lang="ts" setup>
 import { useForm, useFieldArray } from 'vee-validate'
-import type { AuthorListItem, AuthorPayload, CreateMultipleAuthorsPayload } from '~/types/Author'
+import type { AuthorItem, AuthorPayload, CreateMultipleAuthorsPayload } from '~/types/Author'
 import ModalEdit from '~/components/modal/authors/ModalEdit.vue'
 import ModalConfirmDelete from '~/components/modal/common/ModalConfirmDelete.vue'
 import ModalView from '~/components/modal/authors/ModalView.vue'
@@ -32,7 +32,7 @@ const { authorColumns } = useAuthorColumns()
 
 // --- State ---
 const editingAuthorId = ref<string | null>(null)
-const deletingAuthor = ref<AuthorListItem | null>(null)
+const deletingAuthor = ref<AuthorItem | null>(null)
 
 const isEditing = computed(() => editingAuthorId.value !== null)
 
@@ -98,12 +98,10 @@ loadAuthorsData()
 const initialValues: AuthorPayload = {
     nameEn: '',
     nameRu: '',
-    nameTr: '',
     nameTk: '',
     authorImage: null,
     aboutAuthorEn: null,
     aboutAuthorRu: null,
-    aboutAuthorTr: null,
     aboutAuthorTk: null,
     birthYear: new Date().getFullYear(),
     deathYear: null
@@ -130,7 +128,7 @@ const handleOpenCreateModal = () => {
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
 }
 
-const handleViewClick = async (authorListItem: AuthorListItem) => {
+const handleViewClick = async (authorListItem: AuthorItem) => {
     const fetchedAuthor = await loadAuthorDataById(authorListItem.id)
     if (!fetchedAuthor) return
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalView)
@@ -154,12 +152,10 @@ const handleSwitchToEditFromView = async () => {
                 {
                     nameEn: fetchedAuthor.nameEn,
                     nameRu: fetchedAuthor.nameRu,
-                    nameTr: fetchedAuthor.nameTr,
                     nameTk: fetchedAuthor.nameTk,
                     authorImage: fetchedAuthor.authorImage,
                     aboutAuthorEn: fetchedAuthor.aboutAuthorEn,
                     aboutAuthorRu: fetchedAuthor.aboutAuthorRu,
-                    aboutAuthorTr: fetchedAuthor.aboutAuthorTr,
                     aboutAuthorTk: fetchedAuthor.aboutAuthorTk,
                     birthYear: fetchedAuthor.birthYear,
                     deathYear: fetchedAuthor.deathYear ?? null
@@ -171,7 +167,7 @@ const handleSwitchToEditFromView = async () => {
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
 }
 
-const handleEditClick = async (authorListItem: AuthorListItem) => {
+const handleEditClick = async (authorListItem: AuthorItem) => {
     const fetchedAuthor = await loadAuthorDataById(authorListItem.id)
     if (!fetchedAuthor) return
 
@@ -183,12 +179,10 @@ const handleEditClick = async (authorListItem: AuthorListItem) => {
                 {
                     nameEn: fetchedAuthor.nameEn,
                     nameRu: fetchedAuthor.nameRu,
-                    nameTr: fetchedAuthor.nameTr,
                     nameTk: fetchedAuthor.nameTk,
                     authorImage: fetchedAuthor.authorImage,
                     aboutAuthorEn: fetchedAuthor.aboutAuthorEn,
                     aboutAuthorRu: fetchedAuthor.aboutAuthorRu,
-                    aboutAuthorTr: fetchedAuthor.aboutAuthorTr,
                     aboutAuthorTk: fetchedAuthor.aboutAuthorTk,
                     birthYear: fetchedAuthor.birthYear,
                     deathYear: fetchedAuthor.deathYear ?? null
@@ -207,7 +201,7 @@ const handleModalClose = () => {
     toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)
 }
 
-const handleDeleteClick = (authorItem: AuthorListItem) => {
+const handleDeleteClick = (authorItem: AuthorItem) => {
     deletingAuthor.value = authorItem
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalConfirm)
 }

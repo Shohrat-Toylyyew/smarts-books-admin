@@ -21,9 +21,7 @@ withDefaults(
 )
 
 const emit = defineEmits<{
-    (e: 'close'): void
-    (e: 'save'): void
-    (e: 'edit'): void
+    (e: 'close' | 'save' | 'edit'): void
 }>()
 </script>
 

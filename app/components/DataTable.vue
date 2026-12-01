@@ -3,12 +3,16 @@ import { computed } from 'vue'
 import { formatBoolean } from '~/composables/helpers/format-boolean'
 import Icon from '~/UI/icon/Icon.vue'
 
-const props = defineProps<{
-    data?: T[]
-    columns: Column[]
-    loading?: boolean
-    emptyMessage?: string
-}>()
+const props = withDefaults(
+    defineProps<{
+        data: T[]
+        columns: Column[]
+        loading?: boolean
+        emptyMessage?: string
+        disableView?: boolean
+    }>(),
+    { emptyMessage: '', disableView: false }
+)
 
 const items = computed(() => props.data ?? [])
 const paginationStore = usePaginationStore()
@@ -202,6 +206,7 @@ const getLocalizedValue = (row: T, key: string) => {
                         <td class="px-4 py-3 text-center align-middle">
                             <div class="flex justify-center items-center gap-2">
                                 <button
+                                    v-if="!disableView"
                                     class="hover:bg-gray-100 p-1 rounded-md text-blue-600 transition cursor-pointer"
                                     title="View"
                                     @click="handleView(row)"

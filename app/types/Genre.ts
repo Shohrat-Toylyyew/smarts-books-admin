@@ -4,19 +4,16 @@ export interface GenresQuery {
     search?: string
 }
 
-export interface GenrePayload {
+interface GenreBase {
     nameEn: string
     nameRu: string
-    nameTr: string
     nameTk: string
 }
 
-export interface GenreItem {
+export type GenrePayload = GenreBase
+
+export interface GenreItem extends GenreBase {
     id: number
-    nameEn: string
-    nameRu: string
-    nameTr: string
-    nameTk: string
 }
 
 export interface GenresListData {

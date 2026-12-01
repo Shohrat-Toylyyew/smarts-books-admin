@@ -126,15 +126,13 @@ loadSeriesData()
 const initialValues: SeriePayload = {
     nameEn: '',
     nameRu: '',
-    nameTr: '',
     nameTk: '',
     aboutSerieEn: null,
     aboutSerieRu: null,
-    aboutSerieTr: null,
     aboutSerieTk: null,
-    startYear: new Date().getFullYear(),
-    endYear: new Date().getFullYear(),
-    authorId: ''
+    startYear: null,
+    endYear: null,
+    authorId: null
 }
 
 const { handleSubmit, isSubmitting, resetForm } = useForm({
@@ -184,11 +182,9 @@ const handleSwitchToEditFromView = async () => {
                 {
                     nameEn: fetchedSerie.nameEn,
                     nameRu: fetchedSerie.nameRu,
-                    nameTr: fetchedSerie.nameTr,
                     nameTk: fetchedSerie.nameTk,
                     aboutSerieEn: fetchedSerie.aboutSerieEn,
                     aboutSerieRu: fetchedSerie.aboutSerieRu,
-                    aboutSerieTr: fetchedSerie.aboutSerieTr,
                     aboutSerieTk: fetchedSerie.aboutSerieTk,
                     startYear: fetchedSerie.startYear,
                     endYear: fetchedSerie.endYear,
@@ -213,11 +209,9 @@ const handleEditClick = async (serieItem: SerieItem) => {
                 {
                     nameEn: fetchedSerie.nameEn,
                     nameRu: fetchedSerie.nameRu,
-                    nameTr: fetchedSerie.nameTr,
                     nameTk: fetchedSerie.nameTk,
                     aboutSerieEn: fetchedSerie.aboutSerieEn,
                     aboutSerieRu: fetchedSerie.aboutSerieRu,
-                    aboutSerieTr: fetchedSerie.aboutSerieTr,
                     aboutSerieTk: fetchedSerie.aboutSerieTk,
                     startYear: fetchedSerie.startYear,
                     endYear: fetchedSerie.endYear,

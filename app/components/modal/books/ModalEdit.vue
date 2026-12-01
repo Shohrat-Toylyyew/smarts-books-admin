@@ -5,7 +5,7 @@ import ImageUpload from '~/UI/ImageUpload.vue'
 import DropdownField from '~/UI/DropdownField.vue'
 import Icon from '~/UI/icon/Icon.vue'
 import Modal from '~/components/modal/Modal.vue'
-import type { AuthorListItem } from '~/types/Author'
+import type { AuthorItem } from '~/types/Author'
 import type { SerieItem } from '~/types/Serie'
 import type { GenreItem } from '~/types/Genre'
 import type { BookPayload } from '~/types/Book'
@@ -16,7 +16,7 @@ const props = defineProps<{
     isSubmitting: boolean
     fields: T[]
     initialValues: BookPayload
-    authors: AuthorListItem[]
+    authors: AuthorItem[]
     series: SerieItem[]
     genres: GenreItem[]
 }>()
@@ -96,12 +96,6 @@ const genreOptions = computed(() =>
                         </div>
                         <div class="gap-3 grid grid-cols-1 md:grid-cols-2">
                             <InputField
-                                :id="`books[${index}].nameTr`"
-                                :name="`books[${index}].nameTr`"
-                                placeholder="Name (TR)"
-                                label="Name (TR)"
-                            />
-                            <InputField
                                 :id="`books[${index}].nameTk`"
                                 :name="`books[${index}].nameTk`"
                                 placeholder="Name (TK)"
@@ -162,12 +156,6 @@ const genreOptions = computed(() =>
                             :name="`books[${index}].aboutBookRu`"
                             placeholder="About (RU)"
                             label="About (RU)"
-                        />
-                        <TextArea
-                            :id="`books[${index}].aboutBookTr`"
-                            :name="`books[${index}].aboutBookTr`"
-                            placeholder="About (TR)"
-                            label="About (TR)"
                         />
                         <TextArea
                             :id="`books[${index}].aboutBookTk`"

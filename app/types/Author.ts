@@ -4,42 +4,32 @@ export interface AuthorsQuery {
     search?: string
 }
 
-export interface AuthorPayload {
+interface AuthorBase {
     nameEn: string
     nameRu: string
-    nameTr: string
     nameTk: string
+    birthYear: number
+}
+
+export interface AuthorPayload extends AuthorBase {
     authorImage?: string | null
     aboutAuthorEn?: string | null
     aboutAuthorRu?: string | null
-    aboutAuthorTr?: string | null
     aboutAuthorTk?: string | null
-    birthYear: number
     deathYear?: number | null
 }
 
-// Lightweight item returned by get-all-authors
-export interface AuthorListItem {
+export interface AuthorItem extends AuthorBase {
     id: string
-    nameEn: string
-    nameRu: string
-    nameTr: string
-    nameTk: string
     authorImage: string | null
-    birthYear: number
+    aboutAuthorEn: string | null
+    aboutAuthorRu: string | null
+    aboutAuthorTk: string | null
     deathYear: number | null
 }
 
-// Full author entity returned by get-author-by-id
-export interface Author extends AuthorListItem {
-    aboutAuthorEn: string | null
-    aboutAuthorRu: string | null
-    aboutAuthorTr: string | null
-    aboutAuthorTk: string | null
-}
-
 export interface AuthorsListData {
-    authors: AuthorListItem[]
+    authors: AuthorItem[]
     totalCount: number
 }
 
@@ -52,7 +42,7 @@ export interface AuthorsResponse {
 export interface AuthorByIdResponse {
     status: string
     message: string
-    data: Author
+    data: AuthorItem
 }
 
 export interface CreateMultipleAuthorsPayload {

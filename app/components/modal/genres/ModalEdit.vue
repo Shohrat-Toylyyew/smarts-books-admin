@@ -66,12 +66,6 @@ const emit = defineEmits<{
                         </div>
                         <div class="gap-3 grid grid-cols-1 md:grid-cols-2">
                             <InputField
-                                :id="`genres[${index}].nameTr`"
-                                :name="`genres[${index}].nameTr`"
-                                placeholder="Name (TR)"
-                                label="Name (TR)"
-                            />
-                            <InputField
                                 :id="`genres[${index}].nameTk`"
                                 :name="`genres[${index}].nameTk`"
                                 placeholder="Name (TK)"

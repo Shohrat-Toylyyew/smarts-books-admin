@@ -4,7 +4,6 @@ export const useGenreSchema = () => {
     const singleGenreSchema = {
         nameEn: z.string().min(1, 'Name En is required'),
         nameRu: z.string().min(1, 'Name Ru is required'),
-        nameTr: z.string().min(1, 'Name Tr is required'),
         nameTk: z.string().min(1, 'Name Tk is required')
     }
 

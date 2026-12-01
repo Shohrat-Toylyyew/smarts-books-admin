@@ -1,30 +1,36 @@
 <script lang="ts" setup>
 import { useForm } from 'vee-validate'
-import { toTypedSchema } from '@vee-validate/zod'
-import * as z from 'zod'
-import InputField from '~/UI/InputField.vue'
-import CheckboxField from '~/UI/CheckboxField.vue'
-import DropdownField from '~/UI/DropdownField.vue'
-import Modal from '~/components/modal/Modal.vue'
-import type { AdminItem, AdminsResponse, AdminsQuery, AdminPayload } from '~/types/Admin'
-import type { Role } from '~/types/enums/Role'
-import ImageUpload from '~/UI/ImageUpload.vue'
+import type { AdminItem, AdminPayload } from '~/types/Admin'
+import { Role } from '~/types/enums/Role'
+import ModalEdit from '~/components/modal/admins/ModalEdit.vue'
+import ModalConfirmDelete from '~/components/modal/common/ModalConfirmDelete.vue'
+import ModalView from '~/components/modal/admins/ModalView.vue'
+import { useAdminSchema } from '~/composables/schema/useAdminSchema'
+import { useAdminColumns } from '~/composables/columns/useAdminColumns'
 import { Page } from '~/types/enums/Page'
+import DataTable from '~/components/DataTable.vue'
+import { useAdminStore } from '~/stores/data/useAdminStore'
 
-// --- Page Meta & Head ---
-definePageMeta({ page: 'Admins' })
-useHead({ title: 'Admins - SMARTS Books Admin' })
+definePageMeta({
+    page: 'Admins'
+})
+useHead({
+    title: 'Admins - SMARTS Books Admin'
+})
 
-// --- Composables & Stores ---
-const baseUrl = useRuntimeConfig().public.baseApiUrl
-const token = useCookie('token')
-const route = useRoute()
-const toast = useToast()
+const baseFileUrl = useRuntimeConfig().public.baseFileUrl
 const toggleStore = useToggleStore()
+const toast = useToast()
 const paginationStore = usePaginationStore()
+const adminStore = useAdminStore()
+const { isLoading, LOADING_KEYS, performWithLoading } = usePerformWithLoading()
+const { adminColumns } = useAdminColumns()
+const { roleOptions } = useEnums()
+
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
-const { roleOptions, rolesRaw } = useEnums()
-const { performWithLoading, isLoading, LOADING_KEYS } = usePerformWithLoading()
+const { adminsList, admin, totalCount } = storeToRefs(adminStore)
+
+const route = useRoute()
 
 const {
     searchQuery: search,
@@ -38,122 +44,151 @@ createButtonText.value = 'Create Admin'
 createButtonAction.value = () => handleOpenCreateModal()
 
 // --- State ---
-const admins = ref<AdminItem[]>([])
 const editingAdminId = ref<string | null>(null)
 const deletingAdmin = ref<AdminItem | null>(null)
 
 const isEditing = computed(() => editingAdminId.value !== null)
 
-const adminColumns = ref<Column[]>([
-    { key: 'avatar', label: 'Avatar' },
-    { key: 'username', label: 'Username' },
-    { key: 'fullName', label: 'Full Name' },
-    { key: 'role', label: 'Role' },
-    { key: 'status', label: 'Status', trueText: 'Accepted', falseText: 'Blocked' }
-])
+const { adminSchema } = useAdminSchema(isEditing)
 
-// --- Validation Schema ---
-const adminSchema = computed(() =>
-    toTypedSchema(
-        z.object({
-            username: z.string().min(1, 'Username is required'),
-            fullName: z.string().min(1, 'Full name is required'),
-            password: isEditing.value
-                ? z.string().optional()
-                : z.string().min(8, 'Password must be at least 8 characters'),
-            role: z.enum(rolesRaw as [string, ...string[]], {
-                message: 'Please select a valid role'
-            }),
-            avatar: z.string().optional().nullable(),
-            status: z.boolean().optional()
+// --- Global Header Integration ---
+
+onMounted(() => {
+    paginationStore.setPageKey(Page.ADMIN)
+})
+
+// --- Data Fetch Wrappers with Loading & Toast States ---
+const loadAdminsData = async () => {
+    await performWithLoading(LOADING_KEYS.isLoadData, async () => {
+        try {
+            let parsedStatus: boolean | undefined = undefined
+            if (route.query.status === 'true') parsedStatus = true
+            else if (route.query.status === 'false') parsedStatus = false
+
+            await adminStore.fetchAdmins(currentPage.value, limit.value, search.value, parsedStatus)
+            totalItems.value = totalCount.value
+        } catch (error: unknown) {
+            const err = error as { data?: { message?: string } }
+            toast.add({
+                title: 'Error',
+                description: err.data?.message || 'Failed to fetch admins',
+                color: 'error'
+            })
+        }
+    })
+}
+
+const loadAdminDataById = async (id: string) => {
+    try {
+        return await adminStore.fetchAdminById(id)
+    } catch (error: unknown) {
+        const err = error as { data?: { message?: string } }
+        toast.add({
+            title: 'Error',
+            description: err.data?.message || 'Failed to fetch admin details',
+            color: 'error'
         })
-    )
-)
+        return null
+    }
+}
 
-const initialValues = {
+// --- Lifecycle & Watchers ---
+watch([currentPage, limit], loadAdminsData)
+
+let searchTimeout: NodeJS.Timeout | null = null
+watch(search, () => {
+    currentPage.value = 1
+    if (searchTimeout) clearTimeout(searchTimeout)
+    searchTimeout = setTimeout(loadAdminsData, 400)
+})
+
+loadAdminsData()
+
+const initialValues: AdminPayload = {
     username: '',
     fullName: '',
     password: '',
-    role: '',
-    avatar: '',
+    role: Role.ADMIN,
+    avatar: null,
     status: true
 }
 
-const { handleSubmit, isSubmitting, setValues, resetForm } = useForm({
+const { handleSubmit, isSubmitting, resetForm } = useForm({
     validationSchema: adminSchema,
-    initialValues: initialValues
+    initialValues
 })
 
+// --- Modal & Action Handlers ---
 const handleOpenCreateModal = () => {
     editingAdminId.value = null
+    admin.value = null
     resetForm({
         values: initialValues
     })
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
 }
 
-// --- Data Fetching ---
-const fetchAdmins = async () => {
-    await performWithLoading(LOADING_KEYS.isLoadData, async () => {
-        let parsedStatus: boolean | undefined = undefined
-        if (route.query.status === 'true') parsedStatus = true
-        else if (route.query.status === 'false') parsedStatus = false
-
-        const queryParams: AdminsQuery = {
-            page: currentPage.value,
-            limit: limit.value,
-            ...(search.value ? { search: search.value } : {}),
-            ...(parsedStatus !== undefined ? { status: parsedStatus } : {})
-        }
-
-        const response = await $fetch<AdminsResponse>(`${baseUrl}/admin/admins/get-all-admins`, {
-            headers: { Authorization: `Bearer ${token.value}` },
-            query: queryParams
-        })
-
-        admins.value = response.data.admins
-        totalItems.value = response.data.totalCount
-    })
+const handleViewClick = async (adminListItem: AdminItem) => {
+    const fetchedAdmin = await loadAdminDataById(adminListItem.id)
+    if (!fetchedAdmin) return
+    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalView)
 }
 
-// --- Lifecycle & Watchers ---
-onMounted(() => {
-    paginationStore.setPageKey(Page.ADMIN)
-})
+const handleViewModalClose = () => {
+    admin.value = null
+    toggleStore.handleClose(TOGGLE_KEYS.toggleModalView)
+}
 
-watch([currentPage, limit], fetchAdmins)
+const handleSwitchToEditFromView = async () => {
+    if (!admin.value) return
+    const fetchedAdmin = admin.value
+    handleViewModalClose()
 
-let searchTimeout: NodeJS.Timeout | null = null
-watch(search, () => {
-    currentPage.value = 1
-    if (searchTimeout) clearTimeout(searchTimeout)
-    searchTimeout = setTimeout(fetchAdmins, 400)
-})
+    editingAdminId.value = fetchedAdmin.id
 
-fetchAdmins()
-
-// --- Modal & Action Handlers ---
-const handleEditClick = (admin: AdminItem) => {
-    editingAdminId.value = admin.id
-    setValues({
-        username: admin.username,
-        fullName: admin.fullName,
-        password: '',
-        role: admin.role,
-        avatar: admin.avatar,
-        status: admin.status
+    resetForm({
+        values: {
+            username: fetchedAdmin.username,
+            fullName: fetchedAdmin.fullName,
+            password: '',
+            role: fetchedAdmin.role,
+            avatar: fetchedAdmin.avatar,
+            status: fetchedAdmin.status
+        }
     })
+
+    toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
+}
+
+const handleEditClick = async (adminListItem: AdminItem) => {
+    const fetchedAdmin = await loadAdminDataById(adminListItem.id)
+    if (!fetchedAdmin) return
+
+    editingAdminId.value = fetchedAdmin.id
+
+    resetForm({
+        values: {
+            username: fetchedAdmin.username,
+            fullName: fetchedAdmin.fullName,
+            password: '',
+            role: fetchedAdmin.role,
+            avatar: fetchedAdmin.avatar,
+            status: fetchedAdmin.status
+        }
+    })
+
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalAdd)
 }
 
 const handleModalClose = () => {
     editingAdminId.value = null
+    admin.value = null
     resetForm()
     toggleStore.handleClose(TOGGLE_KEYS.toggleModalAdd)
 }
 
-const handleDeleteClick = (admin: AdminItem) => {
-    deletingAdmin.value = admin
+const handleDeleteClick = (adminItem: AdminItem) => {
+    deletingAdmin.value = adminItem
     toggleStore.handleOpen(TOGGLE_KEYS.toggleModalConfirm)
 }
 
@@ -165,32 +200,33 @@ const handleDeleteModalClose = () => {
 // --- API Mutations ---
 const handleSave = handleSubmit(async (values) => {
     try {
-        const payload: Partial<AdminPayload> = {
-            username: values.username,
-            fullName: values.fullName,
-            role: values.role as Role,
-            avatar: values.avatar,
-            ...(values.password ? { password: values.password } : {})
-        }
+        if (isEditing.value && editingAdminId.value !== null) {
+            const payload: Partial<AdminPayload> = {
+                username: values.username,
+                fullName: values.fullName,
+                role: values.role as Role,
+                avatar: values.avatar,
+                status: values.status,
+                ...(values.password ? { password: values.password } : {})
+            }
 
-        if (isEditing.value) {
-            payload.status = values.status
-            await $fetch(`${baseUrl}/admin/admins/update-admin/${editingAdminId.value}`, {
-                method: 'PATCH',
-                headers: { Authorization: `Bearer ${token.value}` },
-                body: payload
-            })
+            await adminStore.updateAdmin(editingAdminId.value, payload)
+
             toast.add({
                 title: 'Success',
                 description: 'Successfully updated admin',
                 color: 'success'
             })
         } else {
-            await $fetch(`${baseUrl}/admin/admins/create-admin`, {
-                method: 'POST',
-                headers: { Authorization: `Bearer ${token.value}` },
-                body: payload
-            })
+            const payload: AdminPayload = {
+                username: values.username,
+                fullName: values.fullName,
+                password: values.password as string,
+                role: values.role as Role,
+                avatar: values.avatar
+            }
+            await adminStore.createAdmin(payload)
+
             toast.add({
                 title: 'Success',
                 description: 'Successfully created admin',
@@ -199,11 +235,17 @@ const handleSave = handleSubmit(async (values) => {
         }
 
         handleModalClose()
-        fetchAdmins()
-    } catch (error: any) {
+        loadAdminsData()
+    } catch (error: unknown) {
+        let errorMessage = 'An unexpected error occurred'
+        const err = error as { data?: { message?: string } }
+        if (err.data?.message) {
+            errorMessage = err.data.message
+        }
+
         toast.add({
             title: 'Error',
-            description: error.data?.message || 'An unexpected error occurred',
+            description: errorMessage,
             color: 'error'
         })
     }
@@ -212,27 +254,27 @@ const handleSave = handleSubmit(async (values) => {
 const confirmDelete = async () => {
     if (!deletingAdmin.value) return
 
+    const adminId = deletingAdmin.value.id
+
     await performWithLoading(LOADING_KEYS.isConfirm, async () => {
         try {
-            await $fetch(`${baseUrl}/admin/admins/delete-admin/${deletingAdmin.value?.id}`, {
-                method: 'DELETE',
-                headers: { Authorization: `Bearer ${token.value}` }
-            })
+            await adminStore.deleteAdmin(adminId)
 
-            admins.value = admins.value?.filter((item) => item.id !== deletingAdmin.value?.id)
+            adminsList.value = adminsList.value.filter((item) => item.id !== adminId)
             totalItems.value -= 1
 
             toast.add({
                 title: 'Success',
-                description: 'Successfully deleted admin user',
+                description: 'Successfully deleted admin',
                 color: 'success'
             })
 
             handleDeleteModalClose()
-        } catch (error: any) {
+        } catch (error: unknown) {
+            const err = error as { data?: { message?: string } }
             toast.add({
                 title: 'Error',
-                description: error.data?.message || 'An unexpected error occurred',
+                description: err.data?.message || 'An unexpected error occurred',
                 color: 'error'
             })
         }
@@ -243,77 +285,40 @@ const confirmDelete = async () => {
 <template>
     <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
         <DataTable
-            :data="admins"
+            :data="adminsList"
             :columns="adminColumns"
             :loading="isLoading(LOADING_KEYS.isLoadData)"
             empty-message="No admins found"
+            @view="handleViewClick"
             @edit="handleEditClick"
             @delete="handleDeleteClick"
         />
 
-        <!-- Add/Edit Modal -->
-        <Modal
+        <ModalView
+            :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalView)"
+            :admin="admin"
+            :base-file-url="baseFileUrl"
+            @close="handleViewModalClose"
+            @edit="handleSwitchToEditFromView"
+        />
+
+        <ModalEdit
             :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalAdd)"
-            :title="isEditing ? 'Edit Admin' : 'Create Admin'"
-            :loading="isSubmitting"
+            :is-editing="isEditing"
+            :is-submitting="isSubmitting"
+            :initial-values="initialValues"
+            :role-options="roleOptions"
             @save="handleSave"
             @close="handleModalClose"
-        >
-            <form class="space-y-3" @submit.prevent="handleSave">
-                <InputField
-                    id="username"
-                    name="username"
-                    placeholder="Enter username"
-                    label="Username"
-                />
+        />
 
-                <InputField
-                    id="fullName"
-                    name="fullName"
-                    placeholder="Enter full name"
-                    label="Full Name"
-                />
-
-                <InputField
-                    id="password"
-                    name="password"
-                    type="password"
-                    :placeholder="
-                        isEditing ? 'Leave blank to keep current password' : 'Enter password'
-                    "
-                    label="Password"
-                />
-
-                <DropdownField
-                    id="role"
-                    name="role"
-                    label="Role"
-                    placeholder="Select a role"
-                    :options="roleOptions"
-                />
-
-                <ImageUpload id="avatar" name="avatar" label="Avatar Image" category="admin" />
-
-                <CheckboxField v-if="isEditing" id="status" name="status" label="Active Status" />
-            </form>
-        </Modal>
-
-        <!-- Delete Confirmation Modal -->
-        <Modal
+        <ModalConfirmDelete
             :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
-            title="Are you sure you want to delete?"
             :loading="isLoading(LOADING_KEYS.isConfirm)"
-            save-text="Delete"
-            cancel-text="Cancel"
+            :name="deletingAdmin?.fullName || deletingAdmin?.username"
+            :page="Page.ADMIN"
             @save="confirmDelete"
             @close="handleDeleteModalClose"
-        >
-            <p class="text-gray-600 text-sm">
-                This action cannot be undone. This will permanently delete admin user
-                <span class="font-semibold text-gray-900">
-                    {{ deletingAdmin?.fullName || deletingAdmin?.username }} </span
-                >.
-            </p>
-        </Modal>
+        />
     </div>
 </template>

@@ -5,33 +5,29 @@ export interface SeriesQuery {
     search?: string
 }
 
-export interface SeriePayload {
+interface SerieBase {
     nameEn: string
     nameRu: string
-    nameTr: string
     nameTk: string
-    aboutSerieEn?: string | null
-    aboutSerieRu?: string | null
-    aboutSerieTr?: string | null
-    aboutSerieTk?: string | null
-    startYear: number
-    endYear: number
-    authorId: string
 }
 
-export interface SerieItem {
+export interface SeriePayload extends SerieBase {
+    aboutSerieEn?: string | null
+    aboutSerieRu?: string | null
+    aboutSerieTk?: string | null
+    startYear?: number | null
+    endYear?: number | null
+    authorId?: string | null
+}
+
+export interface SerieItem extends SerieBase {
     id: string
-    nameEn: string
-    nameRu: string
-    nameTr: string
-    nameTk: string
     aboutSerieEn: string | null
     aboutSerieRu: string | null
-    aboutSerieTr: string | null
     aboutSerieTk: string | null
-    startYear: number
-    endYear: number
-    authorId: string
+    startYear: number | null
+    endYear: number | null
+    authorId: string | null
     createdAt: string
     updatedAt: string
 }

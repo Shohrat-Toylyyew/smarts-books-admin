@@ -35,8 +35,7 @@ export default defineNuxtConfig({
         locales: [
             { code: 'tk', name: 'Türkmen', file: 'tk.json' },
             { code: 'en', name: 'English', file: 'en.json' },
-            { code: 'ru', name: 'Русский', file: 'ru.json' },
-            { code: 'tr', name: 'Türkçe', file: 'tr.json' }
+            { code: 'ru', name: 'Русский', file: 'ru.json' }
         ]
     },
 

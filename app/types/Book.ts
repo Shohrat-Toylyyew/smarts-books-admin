@@ -4,37 +4,31 @@ export interface BooksQuery {
     search?: string
 }
 
-export interface BookPayload {
+interface BookBase {
     nameEn: string
     nameRu: string
-    nameTr: string
     nameTk: string
-    coverImage?: string | null
-    aboutBookEn?: string | null
-    aboutBookRu?: string | null
-    aboutBookTr?: string | null
-    aboutBookTk?: string | null
     publishYear: number
-    serieId: string
-    authorId: string
     genreIds: number[]
 }
 
-export interface BookItem {
+export interface BookPayload extends BookBase {
+    coverImage?: string | null
+    aboutBookEn?: string | null
+    aboutBookRu?: string | null
+    aboutBookTk?: string | null
+    serieId?: string | null
+    authorId?: string | null
+}
+
+export interface BookItem extends BookBase {
     id: string
-    nameEn: string
-    nameRu: string
-    nameTr: string
-    nameTk: string
     coverImage: string | null
     aboutBookEn: string | null
     aboutBookRu: string | null
-    aboutBookTr: string | null
     aboutBookTk: string | null
-    publishYear: number
-    serieId: string
-    authorId: string
-    genreIds: number[]
+    serieId: string | null
+    authorId: string | null
     createdAt: string
     updatedAt: string
 }

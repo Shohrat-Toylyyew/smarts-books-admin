@@ -1,12 +1,12 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
 import Modal from '~/components/modal/Modal.vue'
 import type { SerieItem } from '~/types/Serie'
-import type { Author } from '~/types/Author'
+import type { AuthorItem } from '~/types/Author'
 
 defineProps<{
     isOpen: boolean
     serie: SerieItem | null
-    author: Author | null
+    author: AuthorItem | null
     baseFileUrl: string
     loading?: boolean
 }>()
@@ -74,10 +74,6 @@ const { getLocalized } = useLocalizedField()
                     <span class="font-medium text-gray-800">{{ serie.nameRu || '-' }}</span>
                 </div>
                 <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
-                    <span class="block font-medium text-gray-400 text-xs uppercase">Name (TR)</span>
-                    <span class="font-medium text-gray-800">{{ serie.nameTr || '-' }}</span>
-                </div>
-                <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
                     <span class="block font-medium text-gray-400 text-xs uppercase">Name (TK)</span>
                     <span class="font-medium text-gray-800">{{ serie.nameTk || '-' }}</span>
                 </div>
@@ -99,14 +95,6 @@ const { getLocalized } = useLocalizedField()
                     >
                     <p class="text-gray-700 text-sm whitespace-pre-wrap">
                         {{ serie.aboutSerieRu || '-' }}
-                    </p>
-                </div>
-                <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
-                    <span class="block mb-1 font-medium text-gray-400 text-xs uppercase"
-                        >About (TR)</span
-                    >
-                    <p class="text-gray-700 text-sm whitespace-pre-wrap">
-                        {{ serie.aboutSerieTr || '-' }}
                     </p>
                 </div>
                 <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
