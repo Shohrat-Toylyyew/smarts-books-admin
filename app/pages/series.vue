@@ -40,9 +40,12 @@ const deletingSerie = ref<SerieItem | null>(null)
 const isEditing = computed(() => editingSerieId.value !== null)
 
 // --- Author Options for Dropdown ---
+const { getLocalized } = useLocalizedField()
+const { getName } = useLocalizedName()
+
 const authorOptions = computed(() =>
   authorsList.value.map((a) => ({
-    label: a.nameEn,
+    label: getLocalized(a, 'name'),
     value: a.id
   }))
 )
@@ -83,14 +86,13 @@ const loadSeriesData = async () => {
 }
 
 const formattedSeriesList = computed<SerieItem[]>(() => {
-  return seriesList.value.map((serie: SerieItem) => {
-    const author = authorsList.value.find((a) => a.id === serie.authorId)
-
-    return {
-      ...serie,
-      authorId: author?.nameEn ?? ''
-    }
-  })
+  return seriesList.value.map((serie: SerieItem) => ({
+    ...serie,
+    authorId: getName(authorsList.value, serie.authorId, {
+      labelField: 'name',
+      fallback: ''
+    })
+  }))
 })
 
 const loadSerieDataById = async (id: string) => {
@@ -355,7 +357,7 @@ const confirmDelete = async () => {
     <ModalConfirmDelete
       :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
       :loading="isLoading(LOADING_KEYS.isConfirm)"
-      :name="deletingSerie?.nameEn"
+      :name="getLocalized(deletingSerie, 'name')"
       :page="Page.SERIE"
       @save="confirmDelete"
       @close="handleDeleteModalClose"

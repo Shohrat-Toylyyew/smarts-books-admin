@@ -3,7 +3,7 @@ import type { Column } from '~/types/Column'
 export const useBookColumns = () => {
   const bookColumns = ref<Column[]>([
     { key: 'coverImage', label: 'Cover Image' },
-    { key: 'nameEn', label: 'Name (EN)' },
+    { key: 'name', label: 'Name' },
     { key: 'publishYear', label: 'Publish Year' },
     { key: 'serieId', label: 'Series' },
     { key: 'authorId', label: 'Author' }

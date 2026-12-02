@@ -9,6 +9,8 @@ defineProps<{
   loading?: boolean
 }>()
 
+const { getLocalized } = useLocalizedField()
+
 const emit = defineEmits<{
   (e: 'close' | 'edit'): void
 }>()
@@ -39,7 +41,7 @@ const emit = defineEmits<{
           No Image
         </div>
         <div>
-          <h4 class="font-bold text-gray-900 text-lg">{{ book.nameEn }}</h4>
+          <h4 class="font-bold text-gray-900 text-lg">{{ getLocalized(book, 'name') }}</h4>
           <p class="text-gray-500 text-sm">Publish Year: {{ book.publishYear }}</p>
         </div>
       </div>

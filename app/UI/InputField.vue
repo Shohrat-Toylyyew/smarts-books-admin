@@ -27,9 +27,8 @@ const inputType = computed(() => {
 })
 
 const styles = computed(() => {
-  if (props.width) {
-    return { width: `${props.width}px` }
-  }
+  if (props.width) return { width: `${props.width}px` }
+  return undefined
 })
 </script>
 
@@ -42,7 +41,7 @@ const styles = computed(() => {
         v-model="value"
         :type="inputType"
         :placeholder="placeholder"
-        class="bg-white/50 px-3 py-2 pr-10 border rounded-md outline-blue-700 w-full"
+        class="bg-white/50 px-3 py-2 border rounded-md outline-blue-700 w-full"
         :class="errorMessage ? 'border-red-500' : value ? 'border-blue-500' : 'border-gray-300'"
         @blur="handleBlur"
       />

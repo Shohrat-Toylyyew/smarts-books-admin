@@ -27,23 +27,25 @@ const emit = defineEmits<{
   (e: 'remove', index: number): void
 }>()
 
+const { getLocalized } = useLocalizedField()
+
 const authorOptions = computed(() =>
   props.authors.map((a) => ({
-    label: a.nameEn,
+    label: getLocalized(a, 'name'),
     value: a.id
   }))
 )
 
 const serieOptions = computed(() =>
   props.series.map((s) => ({
-    label: s.nameEn,
+    label: getLocalized(s, 'name'),
     value: s.id
   }))
 )
 
 const genreOptions = computed(() =>
   props.genres.map((g) => ({
-    label: g.nameEn,
+    label: getLocalized(g, 'name'),
     value: g.id
   }))
 )

@@ -1,16 +1,6 @@
 <script lang="ts" setup>
 import { useForm, useFieldArray } from 'vee-validate'
-import type {
-  BookItem,
-  BooksResponse,
-  BookByIdResponse,
-  CreateMultipleBooksPayload,
-  BookPayload,
-  BooksQuery
-} from '~/types/Book'
-import type { AuthorItem, AuthorsResponse } from '~/types/Author'
-import type { SerieItem, SeriesResponse } from '~/types/Serie'
-import type { GenreItem, GenresResponse } from '~/types/Genre'
+import type { BookItem, CreateMultipleBooksPayload, BookPayload } from '~/types/Book'
 import ModalEdit from '~/components/modal/books/ModalEdit.vue'
 import ModalConfirmDelete from '~/components/modal/common/ModalConfirmDelete.vue'
 import ModalView from '~/components/modal/books/ModalView.vue'
@@ -18,6 +8,10 @@ import { useBookSchema } from '~/composables/schema/useBookSchema'
 import { useBookColumns } from '~/composables/columns/useBookColumns'
 import { Page } from '~/types/enums/Page'
 import DataTable from '~/components/DataTable.vue'
+import { useBooksStore } from '~/stores/data/useBooksStore'
+import { useAuthorStore } from '~/stores/data/useAuthorStore'
+import { useSerieStore } from '~/stores/data/useSerieStore'
+import { useGenreStore } from '~/stores/data/useGenreStore'
 
 definePageMeta({
   page: 'Books'
@@ -26,28 +20,48 @@ useHead({
   title: 'Books - SMARTS Books Admin'
 })
 
-const baseUrl = useRuntimeConfig().public.baseApiUrl
 const baseFileUrl = useRuntimeConfig().public.baseFileUrl
-const token = useCookie('token')
 const toggleStore = useToggleStore()
 const toast = useToast()
 const paginationStore = usePaginationStore()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
+const bookStore = useBooksStore()
+const authorStore = useAuthorStore()
+const serieStore = useSerieStore()
+const genreStore = useGenreStore()
+
+const { booksList, book, totalCount } = storeToRefs(bookStore)
+const { authorsList } = storeToRefs(authorStore)
+const { seriesList } = storeToRefs(serieStore)
+const { genresList } = storeToRefs(genreStore)
 const { performWithLoading, isLoading, LOADING_KEYS } = usePerformWithLoading()
 const { bookSchema } = useBookSchema()
 const { bookColumns } = useBookColumns()
 
 // --- State ---
-const booksList = ref<BookItem[]>([])
-const book = ref<BookItem | null>(null)
 const editingBookId = ref<string | null>(null)
 const deletingBook = ref<BookItem | null>(null)
 
-const authors = ref<AuthorItem[]>([])
-const series = ref<SerieItem[]>([])
-const genres = ref<GenreItem[]>([])
-
 const isEditing = computed(() => editingBookId.value !== null)
+
+const { getLocalized } = useLocalizedField()
+const { getName } = useLocalizedName()
+
+// Table display: resolve foreign UUIDs to localized names while keeping the
+// raw booksList (and its ids) intact for the edit/create forms.
+const formattedBooksList = computed<BookItem[]>(() =>
+  booksList.value.map((book: BookItem) => ({
+    ...book,
+    authorId: getName(authorsList.value, book.authorId, {
+      labelField: 'name',
+      fallback: ''
+    }),
+    serieId: getName(seriesList.value, book.serieId, {
+      labelField: 'name',
+      fallback: ''
+    })
+  }))
+)
 
 // --- Global Header Integration ---
 const {
@@ -70,40 +84,18 @@ onMounted(() => {
 // --- Data Fetching ---
 const fetchBooks = async () => {
   await performWithLoading(LOADING_KEYS.isLoadData, async () => {
-    const queryParams: BooksQuery = {
-      page: currentPage.value,
-      limit: limit.value,
-      ...(search.value ? { search: search.value } : {})
-    }
-
-    const response = await $fetch<BooksResponse>(`${baseUrl}/admin/books/get-all-books`, {
-      headers: {
-        Authorization: `Bearer ${token.value}`
-      },
-      query: queryParams
-    })
-
-    booksList.value = response.data.books
-    totalItems.value = response.data.totalCount
+    await bookStore.fetchBooks(currentPage.value, limit.value, search.value)
+    totalItems.value = totalCount.value
   })
 }
 
 const fetchDependencies = async () => {
   try {
-    const [authorsRes, seriesRes, genresRes] = await Promise.all([
-      $fetch<AuthorsResponse>(`${baseUrl}/admin/authors/get-all-authors`, {
-        headers: { Authorization: `Bearer ${token.value}` }
-      }),
-      $fetch<SeriesResponse>(`${baseUrl}/admin/series/get-all-series`, {
-        headers: { Authorization: `Bearer ${token.value}` }
-      }),
-      $fetch<GenresResponse>(`${baseUrl}/admin/genres/get-all-genres`, {
-        headers: { Authorization: `Bearer ${token.value}` }
-      })
+    await Promise.all([
+      authorStore.fetchAuthors(1, 100),
+      serieStore.fetchSeries(1, 100),
+      genreStore.fetchGenres(1, 100)
     ])
-    authors.value = authorsRes.data.authors
-    series.value = seriesRes.data.series
-    genres.value = genresRes.data.genres
   } catch (error) {
     console.error('Failed to fetch book dependencies', error)
   }
@@ -111,13 +103,7 @@ const fetchDependencies = async () => {
 
 const fetchBookById = async (id: string): Promise<BookItem | null> => {
   try {
-    const response = await $fetch<BookByIdResponse>(`${baseUrl}/admin/books/get-book-by-id/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token.value}`
-      }
-    })
-    book.value = response.data
-    return response.data
+    return await bookStore.fetchBookById(id)
   } catch (error: unknown) {
     const err = error as { data?: { message?: string } }
     toast.add({
@@ -280,13 +266,7 @@ const handleSave = handleSubmit(async (values) => {
     if (isEditing.value && editingBookId.value !== null) {
       const payload: BookPayload = formattedBooks[0] ?? initialValues
 
-      await $fetch(`${baseUrl}/admin/books/update-book/${editingBookId.value}`, {
-        method: 'PATCH',
-        headers: {
-          Authorization: `Bearer ${token.value}`
-        },
-        body: payload
-      })
+      await bookStore.updateBook(editingBookId.value, payload)
 
       toast.add({
         title: 'Success',
@@ -298,13 +278,7 @@ const handleSave = handleSubmit(async (values) => {
         books: formattedBooks
       }
 
-      await $fetch(`${baseUrl}/admin/books/create-multiple-books`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token.value}`
-        },
-        body: payload
-      })
+      await bookStore.createMultipleBooks(payload)
 
       toast.add({
         title: 'Success',
@@ -335,12 +309,7 @@ const confirmDelete = async () => {
 
   await performWithLoading(LOADING_KEYS.isConfirm, async () => {
     try {
-      await $fetch(`${baseUrl}/admin/books/delete-book/${deletingBook.value?.id}`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${token.value}`
-        }
-      })
+      await bookStore.deleteBookApi(deletingBook.value!.id)
 
       booksList.value = booksList.value?.filter((item) => item.id !== deletingBook.value?.id)
       totalItems.value -= 1
@@ -367,7 +336,7 @@ const confirmDelete = async () => {
 <template>
   <div class="flex flex-col flex-1 min-w-0 overflow-y-auto">
     <DataTable
-      :data="booksList"
+      :data="formattedBooksList"
       :columns="bookColumns"
       :loading="isLoading(LOADING_KEYS.isLoadData)"
       empty-message="No books found"
@@ -392,9 +361,9 @@ const confirmDelete = async () => {
       :is-submitting="isSubmitting"
       :fields="fields"
       :initial-values="initialValues"
-      :authors="authors"
-      :series="series"
-      :genres="genres"
+      :authors="authorsList"
+      :series="seriesList"
+      :genres="genresList"
       @save="handleSave"
       @close="handleModalClose"
       @push="push"
@@ -405,7 +374,7 @@ const confirmDelete = async () => {
     <ModalConfirmDelete
       :is-open="toggleStore.isOpen(TOGGLE_KEYS.toggleModalConfirm)"
       :loading="isLoading(LOADING_KEYS.isConfirm)"
-      :name="deletingBook?.nameEn"
+      :name="getLocalized(deletingBook, 'name')"
       :page="Page.BOOK"
       @save="confirmDelete"
       @close="handleDeleteModalClose"

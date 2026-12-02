@@ -18,7 +18,7 @@ const items = computed(() => props.data ?? [])
 const paginationStore = usePaginationStore()
 const { currentPage, limit } = storeToRefs(paginationStore)
 const baseFileUrl = useRuntimeConfig().public.baseFileUrl
-const { locale } = useI18n()
+const { getLocalized } = useLocalizedField()
 
 const { formatEnumValue, isEnumColumn } = useEnums()
 
@@ -38,20 +38,7 @@ const getLocalizedValue = (row: T, key: string) => {
   if (row[key] !== undefined && row[key] !== null) {
     return row[key]
   }
-
-  const currentLang = locale.value.charAt(0).toUpperCase() + locale.value.slice(1)
-  const localizedKey = `${key}${currentLang}`
-  const englishKey = `${key}En`
-
-  if (row[localizedKey] !== undefined && row[localizedKey] !== null && row[localizedKey] !== '') {
-    return row[localizedKey]
-  }
-
-  if (row[englishKey] !== undefined && row[englishKey] !== null && row[englishKey] !== '') {
-    return row[englishKey]
-  }
-
-  return row[key] ?? '-'
+  return getLocalized(row, key, '-')
 }
 </script>
 
@@ -134,7 +121,10 @@ const getLocalizedValue = (row: T, key: string) => {
               <!-- Handle Avatar / Image columns -->
               <template
                 v-if="
-                  column.key === 'avatar' || column.key === 'authorImage' || column.key === 'image'
+                  column.key === 'avatar' ||
+                  column.key === 'authorImage' ||
+                  column.key === 'image' ||
+                  column.key === 'coverImage'
                 "
               >
                 <NuxtImg
