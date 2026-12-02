@@ -1,3 +1,10 @@
 {
-  "language": "Dil"
+  "language": "Dil",
+  "file": "Fayl",
+  "files": "Fayllar",
+  "fileDetails": "Faylyň hatlary",
+  "editFile": "Fayly üýtget",
+  "createFiles": "Fayl ýaradyň",
+  "createMultipleFiles": "Birnäçe fayl ýaradyň",
+  "searchFiles": "Fayla goş..."
 }

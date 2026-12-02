@@ -26,15 +26,12 @@ export const useBookFileFilesStore = defineStore('book-files', () => {
       ...(format ? { format } : {})
     }
 
-    const response = await $fetch<FilesResponse>(
-      `${baseUrl}/api/v1/admin/book-files/get-all-files`,
-      {
-        headers: {
-          Authorization: `Bearer ${token.value}`
-        },
-        query: queryParams
-      }
-    )
+    const response = await $fetch<FilesResponse>(`${baseUrl}/admin/book-files/get-all-files`, {
+      headers: {
+        Authorization: `Bearer ${token.value}`
+      },
+      query: queryParams
+    })
 
     bookFilesList.value = response.data.bookFiles
     totalCount.value = response.data.totalCount

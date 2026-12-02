@@ -10,6 +10,10 @@ const props = defineProps<{
 
 const { value, errorMessage, handleBlur, setValue } = useField<string | null>(props.name)
 
+const emit = defineEmits<{
+  (e: 'upload-complete', data: { fileSizeByte: number; format: string }): void
+}>()
+
 const config = useRuntimeConfig()
 const baseUrl = config.public.baseApiUrl
 const token = useCookie('token')
@@ -88,6 +92,10 @@ const uploadFile = async (file: File) => {
 
       if (response && response.filePath) {
         setValue(response.filePath)
+        emit('upload-complete', {
+          fileSizeByte: response.fileSizeByte,
+          format: response.format
+        })
         toast.add({
           title: 'Success',
           description: `Document uploaded successfully (${response.format})`,
