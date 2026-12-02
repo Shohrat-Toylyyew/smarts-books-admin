@@ -46,3 +46,13 @@ export interface FilesResponse {
   message: string
   data: FilesListData
 }
+
+export interface FileByIdResponse {
+  status: string
+  message: string
+  data: FileItem
+}
+
+export interface CreateMultipleFilesPayload {
+  books: FilePayload[]
+}
