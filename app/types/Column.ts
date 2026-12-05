@@ -3,4 +3,5 @@ export interface Column {
   label: string
   trueText?: string
   falseText?: string
+  date?: boolean
 }

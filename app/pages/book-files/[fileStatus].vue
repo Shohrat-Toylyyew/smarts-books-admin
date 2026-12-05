@@ -11,11 +11,12 @@ import { Page } from '~/types/enums/Page'
 import DataTable from '~/components/DataTable.vue'
 import { useBookFileFilesStore } from '~/stores/data/useBookFilesStore'
 import { useBooksStore } from '~/stores/data/useBooksStore'
+import { useUsersStore } from '~/stores/data/useUsersStore'
+import { useHeaderState } from '~/composables/useHeaderState'
 import { useEnums } from '~/composables/useEnums'
 import { useLocalizedName } from '~/composables/useLocalizedName'
 import type { BookFormat } from '~/types/enums/Format'
 import type { FileStatus } from '~/types/enums/FileStatus'
-
 definePageMeta({
   page: 'Files',
   validate(route) {
@@ -38,9 +39,11 @@ const route = useRoute()
 const { totalItems, limit, currentPage } = storeToRefs(paginationStore)
 const bookFileStore = useBookFileFilesStore()
 const bookStore = useBooksStore()
+const userStore = useUsersStore()
 
 const { bookFilesList, bookFile, totalCount } = storeToRefs(bookFileStore)
 const { booksList } = storeToRefs(bookStore)
+const { usersList } = storeToRefs(userStore)
 const { isLoading, LOADING_KEYS, performWithLoading } = usePerformWithLoading()
 const { bookFileSchema } = useBookFileSchema()
 const { bookFileColumns } = useBookFileColumns()
@@ -53,23 +56,37 @@ const deletingFile = ref<FileItem | null>(null)
 
 const isEditing = computed(() => editingFileId.value !== null)
 
-const bookOptions = computed(() =>
-  booksList.value.map((b) => ({
-    label: getLocalized(b, 'name'),
-    value: b.id
-  }))
+const bookOptions = computed(
+  () =>
+    booksList.value?.map((b) => ({
+      label: getLocalized(b, 'name'),
+      value: b.id
+    })) || []
+)
+
+const uploaderOptions = computed(
+  () =>
+    usersList.value?.map((u) => ({
+      label: u.fullName || u.username,
+      value: u.id
+    })) || []
 )
 
 // Table display: resolve bookId to localized book name while keeping the
 // raw bookFilesList (and its ids) intact for the edit/create forms.
-const formattedBookFilesList = computed<FileItem[]>(() =>
-  bookFilesList.value.map((file: FileItem) => ({
-    ...file,
-    bookId: getName(booksList.value, file.bookId, {
-      labelField: 'name',
-      fallback: ''
-    })
-  }))
+const formattedBookFilesList = computed<FileItem[]>(
+  () =>
+    bookFilesList.value?.map((file: FileItem) => ({
+      ...file,
+      bookId: getName(booksList.value, file.bookId, {
+        labelField: 'name',
+        fallback: ''
+      }),
+      uploaderId: getName(usersList.value, file.uploaderId, {
+        labelField: 'fullName',
+        fallback: ''
+      })
+    })) || []
 )
 
 // Resolved book name for the view modal
@@ -85,8 +102,12 @@ const {
   searchQuery: search,
   searchPlaceholder,
   createButtonText,
-  createButtonAction
+  createButtonAction,
+  onTabChange
 } = useHeaderState()
+
+const tabs = useState<{ label: string; value: string | boolean }[]>('header-tabs', () => [])
+const activeTab = useState<string | boolean | null>('header-active-tab', () => null)
 
 searchPlaceholder.value = 'Search files...'
 createButtonText.value = 'Create Files'
@@ -94,9 +115,29 @@ createButtonAction.value = () => handleOpenCreateModal()
 
 const currentStatus = computed(() => String(route.params.fileStatus).toUpperCase())
 
+// --- Tabs configuration ---
+const fileStatusTabs = [
+  { label: 'Pending', value: 'PENDING' as string | boolean },
+  { label: 'Accepted', value: 'ACCEPTED' as string | boolean },
+  { label: 'Blocked', value: 'BLOCKED' as string | boolean }
+]
+
+tabs.value = fileStatusTabs
+activeTab.value = currentStatus.value
+
+watch(currentStatus, (newStatus) => {
+  activeTab.value = newStatus
+})
+
+const handleTabChange = (val: string | boolean): void => {
+  navigateTo(`/book-files/${String(val).toLowerCase()}`)
+}
+
+onTabChange.value = handleTabChange
+
 onMounted(async () => {
   paginationStore.setPageKey(`${Page.FILE}_${currentStatus.value}`)
-  await bookStore.fetchBooks(1, 100)
+  await Promise.all([bookStore.fetchBooks(1, 100), userStore.fetchUsers(1, 100)])
 })
 
 const loadBookFilesData = async () => {
@@ -389,6 +430,7 @@ const confirmDelete = async () => {
       :fields="fields"
       :initial-values="initialValues"
       :book-options="bookOptions"
+      :uploader-options="uploaderOptions"
       @save="handleSave"
       @close="handleModalClose"
       @push="push"

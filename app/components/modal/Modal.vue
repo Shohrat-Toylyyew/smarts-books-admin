@@ -9,6 +9,7 @@ withDefaults(
     saveText?: string
     editText?: string
     closeText?: string
+    cancelText?: string
     variant?: 'view' | 'edit'
   }>(),
   {
@@ -16,6 +17,7 @@ withDefaults(
     editText: 'Edit',
     saveText: 'Save',
     closeText: 'Close',
+    cancelText: '',
     variant: 'edit'
   }
 )
@@ -66,7 +68,7 @@ const emit = defineEmits<{
             <UiButton
               type="button"
               variant="default"
-              :title="closeText"
+              :title="cancelText || closeText"
               :loading="loading"
               @click="emit('close')"
             />

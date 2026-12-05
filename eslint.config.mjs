@@ -18,7 +18,8 @@ export default withNuxt([
       ],
       // Flag unused Vue components and template variables as errors
       'vue/no-unused-components': 'error',
-      'vue/no-unused-vars': 'error'
+      'vue/no-unused-vars': 'error',
+      'vue/multi-word-component-names': 'off'
     }
   }
 ])

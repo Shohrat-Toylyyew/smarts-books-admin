@@ -36,12 +36,39 @@ const {
   searchQuery: search,
   searchPlaceholder,
   createButtonText,
-  createButtonAction
+  createButtonAction,
+  onTabChange
 } = useHeaderState()
+
+const tabs = useState<{ label: string; value: string | boolean }[]>('header-tabs', () => [])
+const activeTab = useState<string | boolean | null>('header-active-tab', () => null)
 
 searchPlaceholder.value = 'Search admins...'
 createButtonText.value = 'Create Admin'
 createButtonAction.value = () => handleOpenCreateModal()
+
+// --- Tabs configuration ---
+const adminTabs = [
+  { label: 'All', value: null as unknown as string | boolean },
+  { label: 'Accepted', value: true as string | boolean },
+  { label: 'Blocked', value: false as string | boolean }
+]
+
+tabs.value = adminTabs
+
+const parsedStatus: boolean | null =
+  route.query.status === 'true' ? true : route.query.status === 'false' ? false : null
+
+activeTab.value = parsedStatus
+
+const handleTabChange = (val: string | boolean): void => {
+  const nextStatus = val === true ? 'true' : val === false ? 'false' : null
+  navigateTo({
+    query: { ...route.query, status: nextStatus ?? undefined }
+  })
+}
+
+onTabChange.value = handleTabChange
 
 // --- State ---
 const editingAdminId = ref<string | null>(null)
@@ -94,6 +121,14 @@ const loadAdminDataById = async (id: string) => {
 
 // --- Lifecycle & Watchers ---
 watch([currentPage, limit], loadAdminsData)
+
+watch(
+  () => route.query.status,
+  () => {
+    currentPage.value = 1
+    loadAdminsData()
+  }
+)
 
 let searchTimeout: NodeJS.Timeout | null = null
 watch(search, () => {

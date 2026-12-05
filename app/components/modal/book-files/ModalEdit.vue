@@ -14,6 +14,7 @@ defineProps<{
   fields: T[]
   initialValues: FilePayload
   bookOptions: { label: string; value: string }[]
+  uploaderOptions: { label: string; value: string }[]
 }>()
 
 const { bookFormatOptions, languageOptions, fileStatusOptions } = useEnums()
@@ -89,19 +90,29 @@ const emit = defineEmits<{
             </div>
 
             <div class="gap-3 grid grid-cols-1 md:grid-cols-2">
-              <InputField
-                :id="`books[${index}].fileSizeByte`"
-                :name="`books[${index}].fileSizeByte`"
-                type="number"
-                placeholder="Size (Bytes)"
-                label="Size (Bytes)"
-              />
               <DropdownField
                 :id="`books[${index}].bookId`"
                 :name="`books[${index}].bookId`"
                 label="Book"
                 placeholder="Select book"
                 :options="bookOptions"
+              />
+              <DropdownField
+                :id="`books[${index}].uploaderId`"
+                :name="`books[${index}].uploaderId`"
+                label="Uploader"
+                placeholder="Select uploader"
+                :options="uploaderOptions"
+              />
+            </div>
+
+            <div class="gap-3 grid grid-cols-1 md:grid-cols-2">
+              <InputField
+                :id="`books[${index}].fileSizeByte`"
+                :name="`books[${index}].fileSizeByte`"
+                type="number"
+                placeholder="Size (Bytes)"
+                label="Size (Bytes)"
               />
             </div>
 

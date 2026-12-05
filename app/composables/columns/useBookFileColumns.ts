@@ -11,9 +11,10 @@ export const useBookFileColumns = () => {
     { key: 'language', label: 'Language' },
     { key: 'downloadCount', label: 'Downloads' },
     { key: 'bookId', label: 'Book' },
+    { key: 'uploaderId', label: 'Uploader' },
     { key: 'status', label: 'Status' },
-    { key: 'createdAt', label: 'Created At' },
-    { key: 'updatedAt', label: 'Updated At' }
+    { key: 'createdAt', label: 'Created At', date: true },
+    { key: 'updatedAt', label: 'Updated At', date: true }
   ])
 
   return {

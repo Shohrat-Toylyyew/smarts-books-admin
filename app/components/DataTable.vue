@@ -5,13 +5,15 @@ import Icon from '~/UI/icon/Icon.vue'
 
 const props = withDefaults(
   defineProps<{
-    data: T[]
+    data?: T[]
     columns: Column[]
     loading?: boolean
     emptyMessage?: string
     disableView?: boolean
+    disableEdit?: boolean
+    disableDelete?: boolean
   }>(),
-  { emptyMessage: '', disableView: false }
+  { emptyMessage: '', disableView: false, disableEdit: false, disableDelete: false, data: () => [] }
 )
 
 const items = computed(() => props.data ?? [])
@@ -19,6 +21,7 @@ const paginationStore = usePaginationStore()
 const { currentPage, limit } = storeToRefs(paginationStore)
 const baseFileUrl = useRuntimeConfig().public.baseFileUrl
 const { getLocalized } = useLocalizedField()
+const { formatDateTime } = useFormatDateTime()
 
 const { formatEnumValue, isEnumColumn } = useEnums()
 
@@ -152,6 +155,12 @@ const getLocalizedValue = (row: T, key: string) => {
                 </span>
               </template>
 
+              <template v-else-if="column.date">
+                <span>
+                  {{ formatDateTime(row[column.key]) }}
+                </span>
+              </template>
+
               <!-- Default text handler with localization & fallback support -->
               <template v-else>
                 <div
@@ -178,6 +187,7 @@ const getLocalizedValue = (row: T, key: string) => {
                   <Icon name="eye" :size="16" />
                 </button>
                 <button
+                  v-if="!disableEdit"
                   class="hover:bg-blue-50 p-1 rounded-md text-orange-400 transition cursor-pointer"
                   title="Edit"
                   @click="handleEdit(row)"
@@ -185,6 +195,7 @@ const getLocalizedValue = (row: T, key: string) => {
                   <Icon name="edit" />
                 </button>
                 <button
+                  v-if="!disableDelete"
                   class="hover:bg-red-50 p-1 rounded-md text-red-600 transition cursor-pointer"
                   title="Delete"
                   @click="handleDelete(row)"
