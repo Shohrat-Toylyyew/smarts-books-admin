@@ -63,6 +63,8 @@ export default defineNuxtConfig({
     ]
   },
 
+  nuxtZod: { zodVersion: 'v4' },
+
   runtimeConfig: {
     public: {
       baseApiUrl: process.env.BASE_API_URL,

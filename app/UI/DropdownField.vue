@@ -1,12 +1,14 @@
 <script lang="ts" setup>
 import { useField } from 'vee-validate'
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import Icon from '~/UI/icon/Icon.vue'
 
 interface OptionObject {
   label: string
   value: string | number
 }
+
+type FieldVal = string | number | (string | number)[]
 
 const props = defineProps<{
   name: string
@@ -16,26 +18,49 @@ const props = defineProps<{
   width?: number
   multiple?: boolean
   searchable?: boolean
+  disabled?: boolean
+  modelValue?: FieldVal
   options: (string | OptionObject)[]
 }>()
 
-const { value, errorMessage, handleBlur: validateBlur } = useField<string | number>(props.name)
+const emit = defineEmits<{
+  (e: 'update:modelValue', val: FieldVal): void
+}>()
+
+const {
+  value: fieldValueRef,
+  errorMessage,
+  handleBlur: validateBlur
+} = useField<FieldVal>(props.name)
 
 const wrapperRef = ref<HTMLDivElement | null>(null)
+const triggerRef = ref<HTMLDivElement | null>(null)
+const panelRef = ref<HTMLDivElement | null>(null)
+const searchInputRef = ref<HTMLInputElement | null>(null)
 const isOpen = ref(false)
 const searchQuery = ref('')
 const highlightedIndex = ref(-1)
+const panelStyle = ref<{ top: string; left: string; width: string }>({
+  top: '-9999px',
+  left: '-9999px',
+  width: 'auto'
+})
+
+let rafId: number | null = null
 
 const getOptionValue = (opt: string | OptionObject) => (typeof opt === 'object' ? opt.value : opt)
 
 const getOptionLabel = (opt: string | OptionObject) => (typeof opt === 'object' ? opt.label : opt)
 
-const fieldValue = computed(() => value.value ?? '')
+const currentVal = computed<FieldVal>(() => {
+  if (props.modelValue !== undefined) return props.modelValue
+  return fieldValueRef.value ?? ''
+})
 
-const selectedValues = computed(() => {
-  const v = fieldValue.value
+const selectedValues = computed<(string | number)[]>(() => {
+  const v = currentVal.value
   if (v === '' || v == null) return []
-  return props.multiple && Array.isArray(v) ? v : [v]
+  return props.multiple && Array.isArray(v) ? v : [v as string | number]
 })
 
 const selectedOptions = computed(() =>
@@ -51,16 +76,19 @@ const filteredOptions = computed(() => {
 const isSelected = (opt: string | OptionObject) =>
   selectedValues.value.includes(getOptionValue(opt))
 
-const setFieldValue = (next: (string | number)[] | string | number) => {
-  value.value = next as unknown as string | number
+const setFieldValue = (next: FieldVal) => {
+  fieldValueRef.value = next
+  emit('update:modelValue', next)
 }
 
 const toggleOption = (opt: string | OptionObject) => {
+  if (props.disabled) return
   const val = getOptionValue(opt)
   if (props.multiple) {
     const next = [...selectedValues.value]
-    if (next.includes(val)) {
-      next.splice(next.indexOf(val), 1)
+    const idx = next.indexOf(val)
+    if (idx !== -1) {
+      next.splice(idx, 1)
     } else {
       next.push(val)
     }
@@ -73,22 +101,74 @@ const toggleOption = (opt: string | OptionObject) => {
 
 const removeOption = (opt: string | OptionObject, e: Event) => {
   e.stopPropagation()
+  if (props.disabled) return
   const next = selectedValues.value.filter((v) => v !== getOptionValue(opt))
   setFieldValue(next)
 }
 
+const applyPositionNow = () => {
+  if (!triggerRef.value) return
+  const rect = triggerRef.value.getBoundingClientRect()
+  if (rect.width === 0 && rect.height === 0) return
+  panelStyle.value = {
+    top: `${rect.bottom + 4}px`,
+    left: `${rect.left}px`,
+    width: `${rect.width}px`
+  }
+}
+
+const updatePanelPosition = async () => {
+  applyPositionNow()
+  await nextTick()
+  applyPositionNow()
+  if (rafId !== null) cancelAnimationFrame(rafId)
+  rafId = requestAnimationFrame(() => {
+    applyPositionNow()
+    rafId = null
+  })
+}
+
 const open = () => {
+  if (props.disabled) return
+  applyPositionNow()
   isOpen.value = true
   highlightedIndex.value = -1
+  updatePanelPosition()
 }
 
 const close = () => {
   isOpen.value = false
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
 }
 
-const toggleDropdown = () => (isOpen.value ? close() : open())
+const toggleDropdown = () => {
+  if (props.disabled) return
+  if (isOpen.value) {
+    close()
+  } else {
+    open()
+  }
+}
+watch(isOpen, async (opened) => {
+  if (opened) {
+    await updatePanelPosition()
+    if (props.searchable !== false) {
+      await nextTick()
+      searchInputRef.value?.focus()
+    }
+    window.addEventListener('scroll', updatePanelPosition, true)
+    window.addEventListener('resize', updatePanelPosition)
+  } else {
+    window.removeEventListener('scroll', updatePanelPosition, true)
+    window.removeEventListener('resize', updatePanelPosition)
+  }
+})
 
 const handleTriggerKeydown = (e: KeyboardEvent) => {
+  if (props.disabled) return
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault()
     toggleDropdown()
@@ -124,13 +204,21 @@ const handleOptionMouseEnter = (idx: number) => {
 }
 
 const handleClickOutside = (e: MouseEvent) => {
-  if (wrapperRef.value && !wrapperRef.value.contains(e.target as Node)) {
+  const target = e.target as Node
+  const insideTrigger = wrapperRef.value?.contains(target) ?? false
+  const insidePanel = panelRef.value?.contains(target) ?? false
+  if (!insideTrigger && !insidePanel) {
     close()
   }
 }
 
 onMounted(() => document.addEventListener('mousedown', handleClickOutside))
-onUnmounted(() => document.removeEventListener('mousedown', handleClickOutside))
+onUnmounted(() => {
+  document.removeEventListener('mousedown', handleClickOutside)
+  window.removeEventListener('scroll', updatePanelPosition, true)
+  window.removeEventListener('resize', updatePanelPosition)
+  if (rafId !== null) cancelAnimationFrame(rafId)
+})
 
 const styles = computed(() => {
   if (props.width) return { width: `${props.width}px` }
@@ -145,18 +233,21 @@ const styles = computed(() => {
     <div class="relative w-full">
       <div
         :id="id"
-        tabindex="0"
+        ref="triggerRef"
+        :tabindex="disabled ? -1 : 0"
         role="combobox"
         :aria-expanded="isOpen"
+        :aria-disabled="disabled"
         aria-haspopup="listbox"
-        class="flex justify-between items-center gap-2 bg-white/50 px-3 py-2 border focus:border-blue-500 rounded-md outline-blue-700 focus:ring-1 focus:ring-blue-500 w-full min-h-9.5 cursor-pointer"
-        :class="
+        class="flex justify-between items-center gap-2 bg-white/50 px-3 py-2 border focus:border-blue-500 rounded-md outline-blue-700 focus:ring-1 focus:ring-blue-500 w-full min-h-9.5"
+        :class="[
+          disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer',
           errorMessage
             ? 'border-red-500'
             : isOpen || selectedValues.length > 0
               ? 'border-blue-500'
               : 'border-gray-300'
-        "
+        ]"
         @click="toggleDropdown"
         @blur="validateBlur"
         @keydown="handleTriggerKeydown"
@@ -171,6 +262,7 @@ const styles = computed(() => {
             {{ getOptionLabel(opt) }}
             <button
               type="button"
+              :disabled="disabled"
               class="hover:bg-blue-200 ml-1 p-px rounded focus:outline-none text-blue-600"
               @click="removeOption(opt, $event)"
             >
@@ -203,63 +295,71 @@ const styles = computed(() => {
         </div>
       </div>
 
-      <!-- Dropdown panel (hidden by default — no more textarea look) -->
-      <div
-        v-if="isOpen"
-        tabindex="0"
-        role="listbox"
-        class="z-50 absolute bg-white shadow-lg mt-1 border border-gray-200 rounded-md focus:outline-none w-full max-h-64 overflow-y-auto"
-        @keydown="handlePanelKeydown"
-      >
-        <div v-if="props.searchable !== false" class="relative px-3 py-2 border-gray-100 border-b">
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Search options"
-            class="px-2 py-1.5 border focus:border-blue-500 rounded-md outline-none focus:ring-1 focus:ring-blue-500 w-full text-sm"
-            @keydown.escape.stop="close"
-          />
-          <button
-            v-if="searchQuery"
-            type="button"
-            class="top-3 right-3 absolute text-gray-400 hover:text-gray-600"
-            @click.stop="searchQuery = ''"
+      <!-- Teleported dropdown panel so modal overflow or stacking contexts never clip it -->
+      <Teleport to="body">
+        <div
+          v-if="isOpen"
+          ref="panelRef"
+          :style="panelStyle"
+          tabindex="0"
+          role="listbox"
+          class="z-9999 fixed bg-white shadow-lg border border-gray-200 rounded-md focus:outline-none max-h-64 overflow-y-auto"
+          @keydown="handlePanelKeydown"
+        >
+          <div
+            v-if="props.searchable !== false"
+            class="relative px-3 py-2 border-gray-100 border-b"
           >
-            <Icon name="close" :size="14" />
-          </button>
-        </div>
+            <input
+              ref="searchInputRef"
+              v-model="searchQuery"
+              type="text"
+              placeholder="Search options"
+              class="px-2 py-1.5 border focus:border-blue-500 rounded-md outline-none focus:ring-1 focus:ring-blue-500 w-full text-sm"
+              @keydown.escape.stop="close"
+            />
+            <button
+              v-if="searchQuery"
+              type="button"
+              class="top-3 right-3 absolute text-gray-400 hover:text-gray-600"
+              @click.stop="searchQuery = ''"
+            >
+              <Icon name="close" :size="14" />
+            </button>
+          </div>
 
-        <div v-if="filteredOptions.length === 0" class="px-3 py-2 text-gray-500 text-sm">
-          {{ searchQuery ? 'No matching options' : 'No options available' }}
-        </div>
+          <div v-if="filteredOptions.length === 0" class="px-3 py-2 text-gray-500 text-sm">
+            {{ searchQuery ? 'No matching options' : 'No options available' }}
+          </div>
 
-        <ul class="py-1">
-          <li
-            v-for="(opt, idx) in filteredOptions"
-            :key="getOptionValue(opt)"
-            role="option"
-            :aria-selected="isSelected(opt)"
-            :class="[
-              'px-3 py-2 text-sm cursor-pointer select-none block',
-              isSelected(opt) ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700',
-              highlightedIndex === idx ? 'bg-blue-100' : ''
-            ]"
-            @mouseenter="handleOptionMouseEnter(idx)"
-            @mousedown.prevent="toggleOption(opt)"
-          >
-            <div class="flex justify-between items-center">
-              <span class="truncate">{{ getOptionLabel(opt) }}</span>
-              <span
-                v-if="props.multiple"
-                class="ml-2 text-[11px]"
-                :class="isSelected(opt) ? 'text-blue-600' : 'text-gray-400'"
-              >
-                <Icon v-if="isSelected(opt)" name="close" :size="14" />
-              </span>
-            </div>
-          </li>
-        </ul>
-      </div>
+          <ul class="py-1">
+            <li
+              v-for="(opt, idx) in filteredOptions"
+              :key="getOptionValue(opt)"
+              role="option"
+              :aria-selected="isSelected(opt)"
+              :class="[
+                'px-3 py-2 text-sm cursor-pointer select-none block',
+                isSelected(opt) ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700',
+                highlightedIndex === idx ? 'bg-blue-100' : ''
+              ]"
+              @mouseenter="handleOptionMouseEnter(idx)"
+              @mousedown.prevent="toggleOption(opt)"
+            >
+              <div class="flex justify-between items-center">
+                <span class="truncate">{{ getOptionLabel(opt) }}</span>
+                <span
+                  v-if="props.multiple"
+                  class="ml-2 text-[11px]"
+                  :class="isSelected(opt) ? 'text-blue-600' : 'text-gray-400'"
+                >
+                  <Icon v-if="isSelected(opt)" name="close" :size="14" />
+                </span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </Teleport>
     </div>
 
     <span v-if="errorMessage" class="text-[11px] text-red-500">{{ errorMessage }}</span>

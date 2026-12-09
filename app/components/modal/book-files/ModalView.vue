@@ -1,20 +1,44 @@
 <script setup lang="ts">
 import type { FileItem } from '~/types/FIle'
+import type { FileStatus } from '~/types/enums/FileStatus'
+import DropdownField from '~/UI/DropdownField.vue'
 import Modal from '~/components/modal/Modal.vue'
+import { formatFileSize } from '~/composables/helpers/format-file-size'
 
-defineProps<{
+const props = defineProps<{
   isOpen: boolean
   file: FileItem | null
   baseFileUrl: string
   bookName?: string
+  uploaderName?: string
   loading?: boolean
+  updatingStatus?: boolean
 }>()
 
-const { formatEnumValue } = useEnums()
+const { formatEnumValue, fileStatusOptions } = useEnums()
+const { formatDateTime } = useFormatDateTime()
 
 const emit = defineEmits<{
   (e: 'close' | 'edit'): void
+  (e: 'status-change', status: FileStatus): void
 }>()
+
+const selectedStatus = ref<FileStatus | ''>('')
+
+watch(
+  () => props.file,
+  (newFile) => {
+    selectedStatus.value = newFile?.status ?? ''
+  },
+  { immediate: true }
+)
+
+const handleStatusChange = (val: string | number | (string | number)[]) => {
+  if (typeof val !== 'string' || !val) return
+  const nextStatus = val as FileStatus
+  selectedStatus.value = nextStatus
+  emit('status-change', nextStatus)
+}
 </script>
 
 <template>
@@ -23,7 +47,7 @@ const emit = defineEmits<{
     title="File Details"
     edit-text="Edit File"
     variant="view"
-    :loading="loading"
+    :loading="loading || updatingStatus"
     @close="emit('close')"
     @edit="emit('edit')"
   >
@@ -40,8 +64,8 @@ const emit = defineEmits<{
             {{ file.fileUrl.split('/').pop() || file.fileUrl }}
           </h4>
           <p class="text-gray-500 text-sm">
-            Status: {{ formatEnumValue('status', file.status) }} | Format: {{ file.format }} |
-            Language: {{ file.language }}
+            Status: {{ formatEnumValue('status', selectedStatus || file.status) }} | Format:
+            {{ file.format }} | Language: {{ file.language }}
           </p>
         </div>
       </div>
@@ -59,17 +83,10 @@ const emit = defineEmits<{
           </a>
         </div>
         <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
-          <span class="block font-medium text-gray-400 text-xs uppercase">Size (Bytes)</span>
-          <span class="font-medium text-gray-800">{{ file.fileSizeByte }}</span>
+          <span class="block font-medium text-gray-400 text-xs uppercase">Size (Mb)</span>
+          <span class="font-medium text-gray-800">{{ formatFileSize(file.fileSizeByte) }}</span>
         </div>
-        <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
-          <span class="block font-medium text-gray-400 text-xs uppercase">Format</span>
-          <span class="font-medium text-gray-800">{{ file.format }}</span>
-        </div>
-        <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
-          <span class="block font-medium text-gray-400 text-xs uppercase">Language</span>
-          <span class="font-medium text-gray-800">{{ file.language }}</span>
-        </div>
+
         <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
           <span class="block font-medium text-gray-400 text-xs uppercase">Download Count</span>
           <span class="font-medium text-gray-800">{{ file.downloadCount }}</span>
@@ -78,15 +95,25 @@ const emit = defineEmits<{
           <span class="block font-medium text-gray-400 text-xs uppercase">Book</span>
           <span class="font-medium text-gray-800">{{ bookName || '-' }}</span>
         </div>
+
+        <!-- Status selector using DropdownField -->
         <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
-          <span class="block font-medium text-gray-400 text-xs uppercase">Status</span>
-          <span class="font-medium text-gray-800 capitalize">
-            {{ (formatEnumValue('status', file.status) as string).toLowerCase() }}
-          </span>
+          <DropdownField
+            id="view-file-status"
+            name="viewFileStatus"
+            label="Status"
+            placeholder="Select status"
+            :searchable="false"
+            :disabled="updatingStatus"
+            :model-value="selectedStatus"
+            :options="fileStatusOptions"
+            @update:model-value="handleStatusChange"
+          />
         </div>
+
         <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
-          <span class="block font-medium text-gray-400 text-xs uppercase">Uploader ID</span>
-          <span class="font-medium text-gray-800">{{ file.uploaderId || '-' }}</span>
+          <span class="block font-medium text-gray-400 text-xs uppercase">Uploader</span>
+          <span class="font-medium text-gray-800">{{ uploaderName || '-' }}</span>
         </div>
       </div>
 
@@ -94,15 +121,13 @@ const emit = defineEmits<{
       <div class="space-y-3">
         <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
           <span class="block mb-1 font-medium text-gray-400 text-xs uppercase">Created At</span>
-          <p class="text-gray-700 text-sm">{{ file.createdAt }}</p>
+          <p class="text-gray-700 text-sm">{{ formatDateTime(file.createdAt) }}</p>
         </div>
         <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
           <span class="block mb-1 font-medium text-gray-400 text-xs uppercase">Updated At</span>
-          <p class="text-gray-700 text-sm">{{ file.updatedAt }}</p>
+          <p class="text-gray-700 text-sm">{{ formatDateTime(file.updatedAt) }}</p>
         </div>
       </div>
     </div>
   </Modal>
 </template>
-
-<style scoped></style>

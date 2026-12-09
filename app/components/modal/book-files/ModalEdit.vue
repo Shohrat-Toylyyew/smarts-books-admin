@@ -17,7 +17,7 @@ defineProps<{
   uploaderOptions: { label: string; value: string }[]
 }>()
 
-const { bookFormatOptions, languageOptions, fileStatusOptions } = useEnums()
+const { bookFormatOptions, languageOptions } = useEnums()
 
 const emit = defineEmits<{
   (e: 'close' | 'save'): void
@@ -114,25 +114,13 @@ const emit = defineEmits<{
                 placeholder="Size (Bytes)"
                 label="Size (Bytes)"
               />
-            </div>
 
-            <div v-if="isEditing" class="gap-3 grid grid-cols-1 md:grid-cols-2">
               <InputField
                 :id="`books[${index}].downloadCount`"
                 :name="`books[${index}].downloadCount`"
                 type="number"
                 placeholder="Download Count"
                 label="Download Count"
-              />
-            </div>
-
-            <div v-if="isEditing" class="gap-3 grid grid-cols-1 md:grid-cols-2">
-              <DropdownField
-                :id="`books[${index}].status`"
-                :name="`books[${index}].status`"
-                label="Status"
-                placeholder="Select status"
-                :options="fileStatusOptions"
               />
             </div>
           </div>

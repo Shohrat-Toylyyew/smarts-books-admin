@@ -6,7 +6,7 @@ export const useBookFileColumns = () => {
 
   const bookFileColumns = ref<Column[]>([
     { key: 'fileUrl', label: 'File URL' },
-    { key: 'fileSizeByte', label: 'Size (Bytes)' },
+    { key: 'fileSizeByte', label: 'Size' },
     { key: 'format', label: 'Format' },
     { key: 'language', label: 'Language' },
     { key: 'downloadCount', label: 'Downloads' },

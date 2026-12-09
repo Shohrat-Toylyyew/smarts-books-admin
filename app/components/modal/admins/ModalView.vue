@@ -47,21 +47,17 @@ const emit = defineEmits<{
 
       <!-- Details -->
       <div class="gap-4 grid grid-cols-1 md:grid-cols-2">
-        <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
+        <div class="bg-gray-50 p-3 border border-gray-200 rounded-md overflow-hidden ">
           <span class="block font-medium text-gray-400 text-xs uppercase">Full Name</span>
-          <span class="font-medium text-gray-800">{{ admin.fullName || '-' }}</span>
+          <span class="font-medium text-gray-800 overflow-hidden">{{ admin.fullName || '-' }}</span>
         </div>
-        <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
+        <div class="bg-gray-50 p-3 border border-gray-200 rounded-md overflow-hidden">
           <span class="block font-medium text-gray-400 text-xs uppercase">Role</span>
-          <span class="font-medium text-gray-800">{{ admin.role || '-' }}</span>
+          <span class="font-medium text-gray-800 overflow-hidden">{{ admin.role || '-' }}</span>
         </div>
-        <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
+        <div class="bg-gray-50 p-3 border border-gray-200 rounded-md overflow-hidden">
           <span class="block font-medium text-gray-400 text-xs uppercase">Status</span>
-          <span class="font-medium text-gray-800">{{ admin.status ? 'Active' : 'Blocked' }}</span>
-        </div>
-        <div class="bg-gray-50 p-3 border border-gray-200 rounded-md">
-          <span class="block font-medium text-gray-400 text-xs uppercase">Avatar</span>
-          <span class="font-medium text-gray-800 truncate">{{ admin.avatar || '-' }}</span>
+          <span class="font-medium text-gray-800 overflow-hidden">{{ admin.status ? 'Active' : 'Blocked' }}</span>
         </div>
       </div>
     </div>

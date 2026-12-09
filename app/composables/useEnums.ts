@@ -43,11 +43,15 @@ export function useEnums() {
       return languageMap[upperVal] || value
     }
 
+    if (columnKey === 'status' || fileStatusesRaw.includes(upperVal)) {
+      return formatLabel(value)
+    }
+
     return formatLabel(value)
   }
 
   const isEnumColumn = (columnKey: string, value: unknown): boolean => {
-    const enumKeys = ['role', 'format', 'language']
+    const enumKeys = ['role', 'format', 'language', 'status']
     if (enumKeys.includes(columnKey)) return true
 
     if (typeof value !== 'string') return false
@@ -56,7 +60,8 @@ export function useEnums() {
     return (
       rolesRaw.includes(value) ||
       bookFormatsRaw.includes(upperVal) ||
-      languagesRaw.includes(upperVal)
+      languagesRaw.includes(upperVal) ||
+      fileStatusesRaw.includes(upperVal)
     )
   }
 

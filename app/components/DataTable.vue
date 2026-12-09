@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
 import { computed } from 'vue'
 import { formatBoolean } from '~/composables/helpers/format-boolean'
+import { formatFileSize } from '~/composables/helpers/format-file-size'
 import Icon from '~/UI/icon/Icon.vue'
 
 const props = withDefaults(
@@ -37,7 +38,7 @@ const handleView = (row: T) => emit('view', row)
 const handleEdit = (row: T) => emit('edit', row)
 const handleDelete = (row: T) => emit('delete', row)
 
-const getLocalizedValue = (row: T, key: string) => {
+const getLocalizedValue = (row: T, key: string): string => {
   if (row[key] !== undefined && row[key] !== null) {
     return row[key]
   }
@@ -156,8 +157,14 @@ const getLocalizedValue = (row: T, key: string) => {
               </template>
 
               <template v-else-if="column.date">
-                <span>
+                <span class="max-w-xs md:max-w-sm truncate">
                   {{ formatDateTime(row[column.key]) }}
+                </span>
+              </template>
+
+              <template v-else-if="column.key === 'fileSizeByte'">
+                <span class="max-w-xs md:max-w-sm truncate">
+                  {{ formatFileSize(row[column.key]) }}
                 </span>
               </template>
 

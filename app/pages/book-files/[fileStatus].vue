@@ -98,6 +98,14 @@ const viewBookName = computed(() => {
   })
 })
 
+const viewUploaderName = computed(() => {
+  const uploaderId = bookFile.value?.uploaderId
+  if (!uploaderId) return ''
+
+  const user = usersList.value?.find((u) => u.id === uploaderId)
+  return user?.fullName || user?.username || ''
+})
+
 const {
   searchQuery: search,
   searchPlaceholder,
@@ -369,6 +377,52 @@ const handleSave = handleSubmit(async (values) => {
   }
 })
 
+const isUpdatingStatus = ref(false)
+
+const handleStatusChange = async (newStatus: FileStatus) => {
+  if (!bookFile.value || bookFile.value.status === newStatus) return
+
+  const currentFile = bookFile.value
+  isUpdatingStatus.value = true
+
+  try {
+    const payload: FilePayload = {
+      fileUrl: currentFile.fileUrl,
+      fileSizeByte: currentFile.fileSizeByte,
+      format: currentFile.format,
+      language: currentFile.language,
+      bookId: currentFile.bookId,
+      status: newStatus,
+      downloadCount: currentFile.downloadCount ?? 0,
+      uploaderId: currentFile.uploaderId
+    }
+
+    await bookFileStore.updateBookFile(currentFile.id, payload)
+
+    bookFile.value = {
+      ...currentFile,
+      status: newStatus
+    }
+
+    toast.add({
+      title: 'Success',
+      description: `File status updated to ${newStatus.toLowerCase()}`,
+      color: 'success'
+    })
+
+    await loadBookFilesData()
+  } catch (error: unknown) {
+    const err = error as { data?: { message?: string } }
+    toast.add({
+      title: 'Error',
+      description: err.data?.message || 'Failed to update file status',
+      color: 'error'
+    })
+  } finally {
+    isUpdatingStatus.value = false
+  }
+}
+
 const confirmDelete = async () => {
   if (!deletingFile.value) return
 
@@ -418,8 +472,11 @@ const confirmDelete = async () => {
       :file="bookFile"
       :base-file-url="baseFileUrl"
       :book-name="viewBookName"
+      :uploader-name="viewUploaderName"
+      :updating-status="isUpdatingStatus"
       @close="handleViewModalClose"
       @edit="handleSwitchToEditFromView"
+      @status-change="handleStatusChange"
     />
 
     <!-- Add/Edit Modal -->
