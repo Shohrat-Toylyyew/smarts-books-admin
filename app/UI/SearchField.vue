@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import InputField from '~/UI/InputField.vue'
-
 const props = withDefaults(
   defineProps<{
     modelValue: string
@@ -51,7 +49,7 @@ const clearSearch = () => {
         type="text"
         :name="name"
         :placeholder="placeholder"
-        class="bg-gray-50 focus:bg-white py-2 pr-8 pl-9 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 w-full text-sm transition-colors"
+        class="bg-gray-50 focus:bg-white py-2 pr-8 pl-9 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 w-full text-sm transition-colors"
       />
     </div>
 

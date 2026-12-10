@@ -41,11 +41,13 @@ const {
   searchQuery: search,
   searchPlaceholder,
   createButtonText,
+  showCreateButton,
   createButtonAction
 } = useHeaderState()
 
 searchPlaceholder.value = 'Search authors...'
 createButtonText.value = 'Create Authors'
+showCreateButton.value = true
 createButtonAction.value = () => handleOpenCreateModal()
 
 onMounted(() => {

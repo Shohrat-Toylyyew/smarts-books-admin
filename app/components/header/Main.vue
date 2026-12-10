@@ -6,7 +6,6 @@ import Tabs from '~/components/Tabs.vue'
 const {
   searchQuery,
   searchPlaceholder,
-  showSearch,
   createButtonText,
   showCreateButton,
   createButtonAction,
@@ -29,9 +28,14 @@ const handleTabChange = (val: string | boolean): void => {
     <!-- Left side: Tabs or Search -->
     <div class="flex items-center gap-3 min-w-0">
       <div v-if="tabs.length" class="shrink-0">
-        <Tabs :tabs="tabs ?? []" :model-value="activeTab" @update:model-value="handleTabChange" />
+        <Tabs
+          v-if="tabs"
+          :tabs="tabs"
+          :model-value="activeTab"
+          @update:model-value="handleTabChange"
+        />
       </div>
-      <div v-else-if="showSearch" class="w-72 shrink-0">
+      <div class="w-72 shrink-0">
         <SearchField v-model="searchQuery" :placeholder="searchPlaceholder" />
       </div>
     </div>

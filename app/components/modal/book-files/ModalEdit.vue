@@ -116,6 +116,7 @@ const emit = defineEmits<{
               />
 
               <InputField
+                v-if="isEditing"
                 :id="`books[${index}].downloadCount`"
                 :name="`books[${index}].downloadCount`"
                 type="number"

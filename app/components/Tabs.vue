@@ -32,7 +32,7 @@ const handleTabClick = (tab: TabItem): void => {
 
 const tabClasses = (tab: TabItem): string => {
   const base =
-    'flex items-center gap-2 min-w-[48px] justify-center px-3.5 py-1.5 text-xs font-medium rounded-xl transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent'
+    'flex items-center gap-2 min-w-[48px] justify-center px-3.5 py-1.5 text-[14px] font-medium rounded-xl transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent'
 
   if (props.variant === 'pill') {
     return [
@@ -55,7 +55,7 @@ const tabClasses = (tab: TabItem): string => {
 
 const containerClasses = (): string => {
   if (props.variant === 'pill') {
-    return 'inline-flex items-center gap-1 px-1 py-1 bg-gray-50 border border-gray-200 rounded-2xl'
+    return 'inline-flex items-center gap-1 px-1 py-1 bg-gray-50 border border-gray-300 rounded-2xl'
   }
   return 'flex items-center gap-0 pb-1 border-b border-gray-100'
 }
@@ -78,7 +78,7 @@ const containerClasses = (): string => {
         @keydown.enter.prevent="handleTabClick(tab)"
         @keydown.space.prevent="handleTabClick(tab)"
       >
-        <span class="leading-none">{{ tab.label }}</span>
+        <span>{{ tab.label }}</span>
       </button>
     </div>
   </div>

@@ -239,7 +239,7 @@ const styles = computed(() => {
         :aria-expanded="isOpen"
         :aria-disabled="disabled"
         aria-haspopup="listbox"
-        class="flex justify-between items-center gap-2 bg-white/50 px-3 py-2 border focus:border-blue-500 rounded-md outline-blue-700 focus:ring-1 focus:ring-blue-500 w-full min-h-9.5"
+        class="flex justify-between items-center gap-2 bg-white/50 px-3 py-2 border focus:border-blue-500 rounded-xl outline-blue-700 focus:ring-1 focus:ring-blue-500 w-full min-h-9.5"
         :class="[
           disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer',
           errorMessage

@@ -29,7 +29,10 @@ export const useHeaderState = (): HeaderState => {
   // --- Tabs state ---
   const tabs = useState<TabItem[]>('header-tabs', () => [])
   const activeTab = useState<string | boolean | null>('header-active-tab', () => null)
-  const onTabChange = useState<(val: string | boolean) => void>('header-on-tab-change', () => () => {})
+  const onTabChange = useState<(val: string | boolean) => void>(
+    'header-on-tab-change',
+    () => () => {}
+  )
 
   return {
     searchQuery,

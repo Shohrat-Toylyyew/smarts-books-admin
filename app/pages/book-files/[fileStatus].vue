@@ -109,6 +109,7 @@ const viewUploaderName = computed(() => {
 const {
   searchQuery: search,
   searchPlaceholder,
+  showCreateButton,
   createButtonText,
   createButtonAction,
   onTabChange
@@ -120,6 +121,7 @@ const activeTab = useState<string | boolean | null>('header-active-tab', () => n
 searchPlaceholder.value = 'Search files...'
 createButtonText.value = 'Create Files'
 createButtonAction.value = () => handleOpenCreateModal()
+showCreateButton.value = true
 
 const currentStatus = computed(() => String(route.params.fileStatus).toUpperCase())
 

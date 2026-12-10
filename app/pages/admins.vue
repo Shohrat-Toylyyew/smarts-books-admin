@@ -35,6 +35,7 @@ const route = useRoute()
 const {
   searchQuery: search,
   searchPlaceholder,
+  showCreateButton,
   createButtonText,
   createButtonAction,
   onTabChange
@@ -46,6 +47,7 @@ const activeTab = useState<string | boolean | null>('header-active-tab', () => n
 searchPlaceholder.value = 'Search admins...'
 createButtonText.value = 'Create Admin'
 createButtonAction.value = () => handleOpenCreateModal()
+showCreateButton.value = true
 
 // --- Tabs configuration ---
 const adminTabs = [
